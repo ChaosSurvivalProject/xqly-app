@@ -68,7 +68,7 @@ public class GlassDock extends LinearLayout {
         setWillNotDraw(false);
 
         // 容器：完整药丸（半径 > 高度一半即被 GlassDrawable 钳为半圆端）
-        glass = new GlassDrawable(46 * density, DUSK, true);
+        glass = GlassFactory.create(46 * density, DUSK, true);
         glass.attach(this);
 
         for (int i = 0; i < ITEMS.length; i++) {
@@ -262,7 +262,7 @@ public class GlassDock extends LinearLayout {
             this.index = index;
             this.label = label;
             density = ctx.getResources().getDisplayMetrics().density;
-            pill = new GlassDrawable(18 * density, DAWN, false);
+            pill = GlassFactory.create(18 * density, DAWN, false);
             pill.setSmoked(false);
             pill.attach(this);
             icon.setStyle(Paint.Style.STROKE);

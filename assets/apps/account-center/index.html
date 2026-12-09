@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark" data-mode="glass">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>星穹旅驿 · 账号中心</title>
+<link rel="stylesheet" href="../../design-tokens.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<main class="page">
+  <header class="hd glass">
+    <div class="row">
+      <div class="grow">
+        <h1>账号中心</h1>
+        <p class="dim">与官网一致的登录 / 注册界面 · 认证在官网完成</p>
+      </div>
+      <button class="btn-icon" id="close" type="button" aria-label="关闭账号中心">✕</button>
+    </div>
+  </header>
+
+  <div class="notice" role="note">
+    <b>安全说明</b>：本页是官网登录/注册界面的本地复刻，仅用于填写与校验。<b>密码不会被本应用记录、上传或保存在本机</b>；点击「登录 / 注册」后将前往官网 <code>xqly.xt91tv.shop</code> 完成真实认证。
+  </div>
+
+  <div class="tabs" role="tablist" aria-label="登录注册切换">
+    <button class="tab active" id="tab-login" role="tab" aria-selected="true" type="button">登录</button>
+    <button class="tab" id="tab-register" role="tab" aria-selected="false" type="button">注册</button>
+  </div>
+
+  <!-- ============ 登录（照搬官网：帐密登录 / 验证码登录） ============ -->
+  <section class="card glass auth" id="panel-login" role="tabpanel">
+    <div class="seg" role="group" aria-label="登录方式">
+      <button class="seg-btn active" id="login-mode-pwd" type="button">帐密登录</button>
+      <button class="seg-btn" id="login-mode-code" type="button">验证码登录</button>
+    </div>
+
+    <form id="form-login" novalidate>
+      <label for="login-username">用户名 / 邮箱</label>
+      <input id="login-username" name="username" type="text" autocomplete="username"
+             placeholder="注册邮箱或管理员用户名">
+
+      <div id="login-pwd-block">
+        <label for="login-password">密码</label>
+        <input id="login-password" name="password" type="password" autocomplete="current-password"
+               placeholder="请输入密码">
+      </div>
+
+      <div id="login-code-block" hidden>
+        <label for="login-email-code">邮箱验证码</label>
+        <div class="inline">
+          <input id="login-email-code" type="text" inputmode="numeric" maxlength="4"
+                 placeholder="4 位数字验证码" autocomplete="one-time-code">
+          <button class="btn ghost" id="login-send-code" type="button">获取验证码</button>
+        </div>
+      </div>
+
+      <p class="err" id="login-err" role="alert" hidden></p>
+      <button class="btn primary" type="submit">登 录</button>
+    </form>
+    <p class="foot-link">还没有账号？<a href="#" id="to-register">立即注册</a></p>
+  </section>
+
+  <!-- ============ 注册（照搬官网字段） ============ -->
+  <section class="card glass auth" id="panel-register" role="tabpanel" hidden>
+    <form id="form-register" novalidate>
+      <label for="reg-email">邮箱</label>
+      <input id="reg-email" type="email" name="email" autocomplete="email" placeholder="邮箱将作为您的用户名">
+
+      <label for="reg-email-code">邮箱验证码</label>
+      <div class="inline">
+        <input id="reg-email-code" type="text" name="emailCode" inputmode="numeric" maxlength="4"
+               placeholder="4 位数字验证码" autocomplete="one-time-code">
+        <button class="btn ghost" id="reg-send-code" type="button">获取验证码</button>
+      </div>
+
+      <label for="reg-password">密码</label>
+      <input id="reg-password" type="password" name="new-password" autocomplete="new-password"
+             placeholder="8-32 位，须包含字母和数字">
+      <p class="hint" id="pwd-hint">8-32 位，须包含字母和数字</p>
+
+      <label for="reg-confirm">确认密码</label>
+      <input id="reg-confirm" type="password" name="confirm-password" autocomplete="new-password"
+             placeholder="请再次输入密码">
+
+      <label>人机验证</label>
+      <div class="captcha" id="captcha">
+        <div class="captcha-track"><span class="captcha-slider" id="captcha-slider">➜➜</span></div>
+        <span class="captip">按住滑块，拖动完成拼图</span>
+      </div>
+
+      <p class="err" id="reg-err" role="alert" hidden></p>
+      <button class="btn primary" type="submit" id="reg-submit" disabled>注 册</button>
+    </form>
+    <p class="foot-link">已有账号？<a href="#" id="to-login">返回登录</a></p>
+  </section>
+
+  <!-- ============ 主题设置（照搬官网：外观模式 + 主题色 + 恢复默认） ============ -->
+  <section class="card glass">
+    <h2>外观主题</h2>
+    <p class="dim small">与官网「主题设置」一致；仅影响本机显示。</p>
+    <div class="field-row">
+      <span>外观模式</span>
+      <div class="seg small" role="group" aria-label="外观模式">
+        <button class="seg-btn" data-mode="light" type="button">浅色</button>
+        <button class="seg-btn active" data-mode="dark" aria-pressed="true" type="button">深色</button>
+        <button class="seg-btn" data-mode="auto" type="button">跟随系统</button>
+      </div>
+    </div>
+    <div class="field-row">
+      <span>主题色</span>
+      <div class="inline">
+        <input type="color" id="accent-color" value="#4caf50" aria-label="自定义取色">
+        <code id="accent-hex">#4CAF50</code>
+        <button class="btn ghost small" id="accent-reset" type="button">恢复默认</button>
+      </div>
+    </div>
+  </section>
+
+  <footer class="dim">星穹旅驿官方账号体系 · 认证始终在官网完成</footer>
+</main>
+<script src="../../bridge-shim.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

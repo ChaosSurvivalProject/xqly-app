@@ -1,5 +1,7 @@
 package cn.xqly.app.ui;
 
+import cn.xqly.app.GlassFactory;
+
 import android.content.Context;
 import android.graphics.Typeface;
 import android.util.TypedValue;
@@ -24,7 +26,7 @@ public class GlassButton extends FrameLayout {
         setClickable(true);
         setFocusable(true);
 
-        glass = new GlassDrawable(999f, accent, false);
+        glass = GlassFactory.create(999f, accent, false);
         setBackground(glass);
 
         label = new TextView(ctx);

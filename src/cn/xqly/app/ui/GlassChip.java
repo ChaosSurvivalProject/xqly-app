@@ -1,5 +1,7 @@
 package cn.xqly.app.ui;
 
+import cn.xqly.app.GlassFactory;
+
 import android.content.Context;
 import android.graphics.Typeface;
 import android.util.TypedValue;
@@ -22,7 +24,7 @@ public class GlassChip extends TextView {
         setGravity(Gravity.CENTER);
         setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
         setTypeface(Typeface.create("sans-serif-medium", Typeface.BOLD));
-        glass = new GlassDrawable(999f, 0xFFA87CFF, false);
+        glass = GlassFactory.create(999f, 0xFFA87CFF, false);
         setBackground(glass);
         int p = dp(8);
         setPadding(p * 2, p, p * 2, p);

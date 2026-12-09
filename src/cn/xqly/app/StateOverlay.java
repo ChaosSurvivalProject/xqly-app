@@ -110,10 +110,10 @@ public final class StateOverlay extends FrameLayout {
     public AppState.Phase phase() { return phase; }
 
     private GlassDrawable glassBg() {
-        return new GlassDrawable(DesignTokens.R_DIALOG, 0xFFA87CFF, false);
+        return GlassFactory.create(DesignTokens.R_DIALOG, 0xFFA87CFF, false);
     }
     private GlassDrawable actionBg() {
-        return new GlassDrawable(DesignTokens.R_CONTROL, 0xFFFFCE86, false);
+        return GlassFactory.create(DesignTokens.R_CONTROL, 0xFFFFCE86, false);
     }
     private int dp(float v) { return (int) (v * getResources().getDisplayMetrics().density + 0.5f); }
 }

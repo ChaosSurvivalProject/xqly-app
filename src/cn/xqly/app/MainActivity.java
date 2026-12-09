@@ -81,18 +81,18 @@ public class MainActivity extends Activity implements WebBridge.Host {
     private static final int DAWN = 0xFFFFCE86;
     private static final int DUSK = 0xFFA87CFF;
 
-    public static final String VERSION_NAME = "2.4.0";
-    public static final int VERSION_CODE = 11;
+    public static final String VERSION_NAME = "2.5.0";
+    public static final int VERSION_CODE = 12;
 
     private FrameLayout root;
-    private WebView web, archiveWeb, gameWeb, devPortalWeb, workbenchWeb;
+    private WebView web, archiveWeb, gameWeb, devPortalWeb, workbenchWeb, accountWeb;
     private GlassDock dock;
     private GlassDrawable pillGlass;
     private View sidePill;
     private TextView modeLabel, pillPage;
     private View statusDot, progressFill, progressTrack;
     private FrameLayout archiveOverlay, gameOverlay, libraryOverlay, devPortalOverlay,
-            workbenchOverlay, splash, fullscreenContainer;
+            workbenchOverlay, accountOverlay, splash, fullscreenContainer;
     private StateOverlay stateOverlay;
     private View customView;
     private WebChromeClient.CustomViewCallback customViewCallback;
@@ -121,6 +121,10 @@ public class MainActivity extends Activity implements WebBridge.Host {
     private static final Set<String> WORKBENCH_PERMISSIONS = Collections.unmodifiableSet(
             new HashSet<String>(java.util.Arrays.asList(
                     "public", "ui", "nav", "link", "update", "clipboard", "workbench")));
+    /** 账号中心权限：默认能力 + account 作用域；只做本地 UI 与官网跳转，不含凭证/网络/审批。 */
+    private static final Set<String> ACCOUNT_PERMISSIONS = Collections.unmodifiableSet(
+            new HashSet<String>(java.util.Arrays.asList(
+                    "public", "ui", "nav", "link", "update", "clipboard", "account")));
     /** 内置浮层页面延迟加载：只在首次真正打开时才 loadUrl，避免启动时 3 个 WebView 并发渲染。 */
     private final Map<Layer, String> pendingPages = new HashMap<>();
     private Updater updater;
@@ -154,6 +158,9 @@ public class MainActivity extends Activity implements WebBridge.Host {
         dockSide = "1".equals(userPrefs.get("u.dock_side", "0")) ? 1 : 0;
         theme = "light".equals(userPrefs.get("u.theme", "dark")) ? DesignTokens.Theme.LIGHT : DesignTokens.Theme.DARK;
         displayMode = modeOf(userPrefs.get("u.display_mode", "glass"));
+        // 星穹玻璃双框架：用户在设置里可强制兼容档位（省电/低性能设备）。
+        // 工厂据此 + Build.VERSION.SDK_INT 自动选择满血(API34+)或兼容框架。
+        GlassFactory.setForceCompatProvider(() -> "1".equals(userPrefs.get("u.glass_force_compat", "0")));
 
         // 调试 WebView 一律关闭（不依赖 BuildConfig.DEBUG）
         WebView.setWebContentsDebuggingEnabled(false);
@@ -212,6 +219,10 @@ public class MainActivity extends Activity implements WebBridge.Host {
         // AI 工作台：单一 WebView 池内的本地应用路由，纳入 OverlayController 互斥。
         workbenchOverlay = buildLocalOverlay(UrlPolicy.WORKBENCH_PAGE, Layer.AI_WORKBENCH);
         root.addView(workbenchOverlay, new FrameLayout.LayoutParams(-1, -1));
+        // 账号中心：官网登录/注册界面的本地外壳，纳入 OverlayController 互斥；
+        // 表单只做本地校验，认证跳转官网，任何密码/令牌都不落盘、不进日志。
+        accountOverlay = buildLocalOverlay(UrlPolicy.ACCOUNT_PAGE, Layer.ACCOUNT);
+        root.addView(accountOverlay, new FrameLayout.LayoutParams(-1, -1));
         splash = buildSplash();
         root.addView(splash, new FrameLayout.LayoutParams(-1, -1));
         // 兜底：无论页面是否 onPageFinished（离线镜像加载失败 / 超时 / 证书错误），
@@ -385,7 +396,7 @@ public class MainActivity extends Activity implements WebBridge.Host {
         pill.setOrientation(LinearLayout.VERTICAL);
         pill.setGravity(Gravity.CENTER_HORIZONTAL);
         pill.setPadding(sdp(3), sdp(9), sdp(3), sdp(9));
-        pillGlass = new GlassDrawable(dp(23), DUSK, true);
+        pillGlass = GlassFactory.create(dp(23), DUSK, true);
         pillGlass.setSmoked(true);
         pillGlass.attach(pill);
         pill.setWillNotDraw(false);
@@ -416,6 +427,7 @@ public class MainActivity extends Activity implements WebBridge.Host {
         pill.addView(pillButton("◈", "游戏", DUSK, v -> openGame()));
         pill.addView(pillButton("⌘", "开发", DUSK, v -> openDevPortal()));
         pill.addView(pillButton("✧", "工作台", DUSK, v -> openWorkbench()));
+        pill.addView(pillButton("👤", "账号", DAWN, v -> openAccount()));
         pill.addView(pillButton("↻", "刷新", DUSK, v -> reloadCurrent()));
         pill.addView(pillButton("⇄", "换边", DUSK, v -> switchSide()));
         pill.addView(pillButton("⇧", "更新", DUSK, v -> {
@@ -430,7 +442,7 @@ public class MainActivity extends Activity implements WebBridge.Host {
         b.setOrientation(LinearLayout.VERTICAL);
         b.setGravity(Gravity.CENTER);
         b.setClickable(true);
-        GlassDrawable g = new GlassDrawable(sdp(14), accent, false);
+        GlassDrawable g = GlassFactory.create(sdp(14), accent, false);
         g.setSmoked(false);
         g.setIntensity(0.55f);
         g.attach(b);
@@ -647,6 +659,15 @@ public class MainActivity extends Activity implements WebBridge.Host {
         UrlPolicy.Kind k = UrlPolicy.classify(u.toString());
         switch (k) {
             case SITE:
+                // 账号中心浮层内的官网登录/注册链接：收起浮层，回主 WebView 完成认证，
+                // 让会话 cookie、历史返回栈都落在主界面，避免浮层里嵌一层登录页。
+                if (view == accountWeb && overlays.isOpen(Layer.ACCOUNT)) {
+                    closeAllOverlays();
+                    String p = u.getPath() == null ? "/" : u.getPath();
+                    currentPath = p; syncTitle();
+                    navigate(BASE + p);
+                    return true;
+                }
                 currentPath = u.getPath() == null ? "/" : u.getPath();
                 syncTitle();
                 return false;
@@ -1189,6 +1210,7 @@ public class MainActivity extends Activity implements WebBridge.Host {
         if ("__ARCHIVE__".equals(path)) { openArchive(); return; }
         if ("__DEV_PORTAL__".equals(path)) { openDevPortal(); return; }
         if ("__WORKBENCH__".equals(path)) { openWorkbench(); return; }
+        if ("__ACCOUNT__".equals(path)) { openAccount(); return; }
         currentPath = path; syncTitle();
         navigate(BASE + path);
     }
@@ -1207,8 +1229,9 @@ public class MainActivity extends Activity implements WebBridge.Host {
         overlay.addView(w, new FrameLayout.LayoutParams(-1, -1));
         if (layer == Layer.ARCHIVE) archiveWeb = w;
         else if (layer == Layer.GAME) gameWeb = w;
-        else if (layer == Layer.DEV_PORTAL) devPortalWeb = w;
+        else         if (layer == Layer.DEV_PORTAL) devPortalWeb = w;
         else if (layer == Layer.AI_WORKBENCH) workbenchWeb = w;
+        else if (layer == Layer.ACCOUNT) accountWeb = w;
         pendingPages.put(layer, page);    // 首次打开时才 loadUrl（启动性能）
         return overlay;
     }
@@ -1218,6 +1241,7 @@ public class MainActivity extends Activity implements WebBridge.Host {
         if (l == Layer.GAME) return gameWeb;
         if (l == Layer.DEV_PORTAL) return devPortalWeb;
         if (l == Layer.AI_WORKBENCH) return workbenchWeb;
+        if (l == Layer.ACCOUNT) return accountWeb;
         return null;                      // LIBRARY 是原生 View；NONE 无浮层
     }
 
@@ -1227,6 +1251,7 @@ public class MainActivity extends Activity implements WebBridge.Host {
         if (l == Layer.GAME) return gameOverlay;
         if (l == Layer.DEV_PORTAL) return devPortalOverlay;
         if (l == Layer.AI_WORKBENCH) return workbenchOverlay;
+        if (l == Layer.ACCOUNT) return accountOverlay;
         return null;
     }
 
@@ -1280,6 +1305,11 @@ public class MainActivity extends Activity implements WebBridge.Host {
     private void openWorkbench() {
         applyOverlayTransition(overlays.open(Layer.AI_WORKBENCH));
         toast("AI 工作台 · 本地交互对标（不内置模型与运行时）");
+    }
+    /** 账号中心入口：展示与官网一致的登录/注册表单，认证跳转官网，凭证不落地。 */
+    private void openAccount() {
+        applyOverlayTransition(overlays.open(Layer.ACCOUNT));
+        toast("账号中心 · 登录/注册在官网完成，本应用不保存密码");
     }
     private void closeAllOverlays() { applyOverlayTransition(overlays.closeAll()); }
 
@@ -1546,7 +1576,7 @@ public class MainActivity extends Activity implements WebBridge.Host {
         GlowView g = new GlowView(this); g.setReducedMotion(true);
         sp.addView(g, new FrameLayout.LayoutParams(-1, -1));
         FrameLayout card = new FrameLayout(this);
-        GlassDrawable sg = new GlassDrawable(dp(30), DAWN, true);
+        GlassDrawable sg = GlassFactory.create(dp(30), DAWN, true);
         sg.attach(card); card.setBackground(wrap(sg));
         card.post(sg::startFlow);
         FrameLayout.LayoutParams clp = new FrameLayout.LayoutParams(sdp(250), sdp(230));

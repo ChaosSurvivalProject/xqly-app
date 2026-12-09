@@ -2,7 +2,16 @@
 
 所有版本均通过 `build.sh` 12 步构建门禁，Android 产物为同一发布证书签名。
 
-## v2.4.0（本次发布）· Android 9 基线 · 停止 Windows 安装包
+## v2.5.0（本次发布）· 双框架液态玻璃 · 离线美化 · 账号中心
+
+- **双框架星穹玻璃**：新增 core 层 `GlassTier` 档位选择器（JVM 可测）；**API 34+（Android 14+）自动开启满血框架** `GlassDrawableFull`（RenderEffect 真实背景模糊 + 饱和度 + 色散折射 + 透镜高光），**API 28~33 保留兼容框架** `GlassDrawable`（纯 Canvas）。11 处玻璃创建点统一走 `GlassFactory`，设置可强制兼容。视觉参数参考 Kyant0/AndroidLiquidGlass 等开源实现，运行时零第三方依赖。
+- **离线界面美化 + 背景设置**：档案/资料/小游戏三页注入 `backdrop.css`/`backdrop.js`，8 套预设壁纸 + 自定义纯色 + 自定义图片（白名单协议）+ 遮罩强度，localStorage 持久化，安全 URL 校验。
+- **账号中心**：新增 `account-center` 应用（互斥浮层 + Dock「账号」入口 + 独立 `account:*` 作用域/存储分区）。字段照搬官网登录（帐密/验证码）、注册（邮箱/验证码/密码规则/确认密码/滑块验证）与主题设置；密码仅本地校验、不落盘、认证跳官网。
+- **明确公告：自 v2.5.0 起不再提供 iOS 更新与安装包**，iOS 工程归档保留。
+- **版本提升**：Android `versionCode=12` / `versionName=2.5.0`，六处真源与测试断言一致。
+- 详见 [docs/RELEASE_NOTES_2.5.0.md](docs/RELEASE_NOTES_2.5.0.md)。
+
+## v2.4.0 · Android 9 基线 · 停止 Windows 安装包
 
 - **Android 最低系统提升至 Android 9（API 28）**：`minSdkVersion` 24→28，`aapt2 link --min-sdk-version` 与 `d8 --min-api` 同步 28；Android 7/8 设备不再支持安装。
 - **明确公告：自 v2.4.0 起不再提供 Windows 安装包**（MSIX 安装版 / ZIP 便携版 / xqly.exe）。发布流水线移除 Windows job 与 Windows 资产；Win32 源码作为归档保留在 `windows/`，不再构建、上传或发布。历史版本 Windows 产物仍在旧 Release 中。

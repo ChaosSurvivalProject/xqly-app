@@ -1,11 +1,21 @@
 {
   "schema": 1,
-  "version": 1795202865,
+  "version": 1796837646,
   "files": [
     {
       "p": "archive.html",
-      "sha256": "9d0a9da6d8c114c786cc3cbf66bcdd28726fcf3fabed7366f752ad5acc4a2bc4",
-      "size": 73662
+      "sha256": "f3395cdb5d9fa73114d250427afa4196156fac60741bf94ec68771c2d0baac4c",
+      "size": 73789
+    },
+    {
+      "p": "backdrop.css",
+      "sha256": "874f983c99a645c9eb247d15274d663ee9d320631d2431b370fba401a7fcaeaa",
+      "size": 5104
+    },
+    {
+      "p": "backdrop.js",
+      "sha256": "0d174adc424a2cc906b215ccc8c0c8d2bebfbad0f1caa761c3969b86ad0a7ecc",
+      "size": 8388
     },
     {
       "p": "bridge-shim.js",
@@ -29,8 +39,8 @@
     },
     {
       "p": "game.html",
-      "sha256": "7f56762fb93feefd270851b9dd8cea79cd863132231bbc608a6e876c3449c510",
-      "size": 13231
+      "sha256": "4c01505c9a8825af6e82d02cc5ff940eab30b6ab67e764c91459b4b6902900e2",
+      "size": 13311
     },
     {
       "p": "library.css",
@@ -39,8 +49,23 @@
     },
     {
       "p": "library.html",
-      "sha256": "898e1aab80730eaa548626a9f1affc5790e4d7e275c0272d24159830fa1bc739",
-      "size": 11424
+      "sha256": "c6266fd748c84143b401289cdbbdf633798c0393dd3b54b5e062028baa2aecb0",
+      "size": 11504
+    },
+    {
+      "p": "apps/account-center/app.css",
+      "sha256": "d6af7eb064554bb8d7cb682596347137081a482dd63b564a32cc873255040b0c",
+      "size": 4930
+    },
+    {
+      "p": "apps/account-center/app.js",
+      "sha256": "b1d131f49504749ff6e672e7bcc2d4f8075ddc8b408634fc14327a58eb9d13d5",
+      "size": 9019
+    },
+    {
+      "p": "apps/account-center/index.html",
+      "sha256": "c9498cad4ac33c8b86deeb3ad1d483584fbee5ba40d64bedeed43bcf74721161",
+      "size": 5843
     },
     {
       "p": "apps/ai-workbench/app.css",

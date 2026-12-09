@@ -15,8 +15,8 @@ BT="$SDK/build-tools/$BT_VER"
 JAR="$SDK/platforms/$PLATFORM/android.jar"
 
 # 版本唯一真源：Manifest 与 MainActivity 必须与此一致，防止漂移
-V_CODE=11
-V_NAME=2.4.0
+V_CODE=12
+V_NAME=2.5.0
 
 OUT="${OUT:-$ROOT/dist/星穹旅驿.apk}"
 KS_PASS="${KS_PASS:-xqly2026}"
@@ -76,6 +76,10 @@ node tests/game-engine.test.js | tail -4
 node tests/dev-portal.test.js | tail -4
 echo "  --- 工作台前端桥 ---"
 node tests/ai-workbench.test.js | tail -4
+echo "  --- 离线背景设置 ---"
+node tests/backdrop.test.js | tail -4
+echo "  --- 账号中心前端契约 ---"
+node tests/account-center.test.js | tail -4
 
 echo "=== [6/12] 编译资源 ==="
 "$BT/aapt2" compile --dir res -o build/res.zip

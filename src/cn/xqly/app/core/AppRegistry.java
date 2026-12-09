@@ -44,6 +44,7 @@ public final class AppRegistry {
     public static final String DEEP_LINK_SCHEME = "xqly";
     public static final String DEV_PORTAL_ID = "dev-portal";
     public static final String AI_WORKBENCH_ID = "ai-workbench";
+    public static final String ACCOUNT_ID = "account-center";
 
     public static final List<AppSpec> APPS = Collections.unmodifiableList(
             Arrays.asList(
@@ -58,7 +59,10 @@ public final class AppRegistry {
                             Offline.READ_ONLY, NAV_MODAL, "社区非官方 · 自研远程门户", "开发"),
                     new AppSpec(AI_WORKBENCH_ID, "星穹旅驿 AI 工作台", "本地交互对标 · 不内置模型与运行时",
                             "xqly-app://apps/ai-workbench", "workbench:*", "ai-workbench",
-                            Offline.FULL, NAV_DETAIL, "社区非官方 · 零依赖功能对标", "工作台")
+                            Offline.FULL, NAV_DETAIL, "社区非官方 · 零依赖功能对标", "工作台"),
+                    new AppSpec(ACCOUNT_ID, "账号中心", "官网登录/注册 · 凭证不落地",
+                            "xqly-app://apps/account-center", "account:*", "account-center",
+                            Offline.READ_ONLY, NAV_DETAIL, "官方站点 · 认证在官网完成", "账号")
             ));
 
     public static AppSpec byId(String id) {

@@ -71,6 +71,7 @@ class AppRegistry {
   static const String deepLinkScheme = 'xqly';
   static const String devPortalId = 'dev-portal';
   static const String aiWorkbenchId = 'ai-workbench';
+  static const String accountId = 'account-center';
 
   static const List<AppSpec> apps = <AppSpec>[
     AppSpec(
@@ -120,6 +121,18 @@ class AppRegistry {
       maxNavDepth: AppNav.detail,
       communityLabel: '社区非官方 · 零依赖功能对标',
       iconLabel: '工作台',
+    ),
+    AppSpec(
+      id: accountId,
+      displayName: '账号中心',
+      subtitle: '官网登录/注册 · 凭证不落地',
+      route: 'xqly-app://apps/account-center',
+      bridgeScope: 'account:*',
+      storagePartition: 'account-center',
+      offline: OfflineCapability.readOnly,
+      maxNavDepth: AppNav.detail,
+      communityLabel: '官方站点 · 认证在官网完成',
+      iconLabel: '账号',
     ),
   ];
 

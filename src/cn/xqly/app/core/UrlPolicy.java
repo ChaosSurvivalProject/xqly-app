@@ -24,12 +24,15 @@ public final class UrlPolicy {
     public static final String DEV_PORTAL_PAGE = "apps/dev-portal/index.html";
     /** AI 工作台本地页面（单一 WebView 池内的一个应用路由）。 */
     public static final String WORKBENCH_PAGE = "apps/ai-workbench/index.html";
+    /** 账号中心本地页面（官网登录/注册界面的本地外壳，认证仍走官网）。 */
+    public static final String ACCOUNT_PAGE = "apps/account-center/index.html";
 
     /** 内置 HTML 页面白名单（仅这几个可 file:// 打开）。
      *  dev-portal 使用完整相对路径精确匹配，不按文件名放宽，避免任意子目录越权。 */
     private static final String[] LOCAL_PAGES = {
             "archive.html", "game.html", "library.html",
-            "apps/dev-portal/index.html", "apps/ai-workbench/index.html"
+            "apps/dev-portal/index.html", "apps/ai-workbench/index.html",
+            "apps/account-center/index.html"
     };
 
     public static Kind classify(String raw) {
@@ -47,9 +50,10 @@ public final class UrlPolicy {
             if (!path.startsWith("/android_asset/")) return Kind.BLOCKED;
             if (path.contains("..") || path.contains("\\") || path.contains("%2e%2e")) return Kind.BLOCKED;
             String name = path.substring("/android_asset/".length());
-            // 只允许 dev-portal 这一个受控子目录；且必须逐字命中 LOCAL_PAGES。
+            // 只允许受控应用子目录；且必须逐字命中 LOCAL_PAGES。
             if (name.contains("/") && !name.startsWith("apps/dev-portal/")
-                    && !name.startsWith("apps/ai-workbench/")) return Kind.BLOCKED;
+                    && !name.startsWith("apps/ai-workbench/")
+                    && !name.startsWith("apps/account-center/")) return Kind.BLOCKED;
             for (String ok : LOCAL_PAGES) if (ok.equals(name)) return Kind.LOCAL_ASSET;
             return Kind.BLOCKED;
         }

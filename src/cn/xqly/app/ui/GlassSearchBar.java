@@ -1,5 +1,7 @@
 package cn.xqly.app.ui;
 
+import cn.xqly.app.GlassFactory;
+
 import android.content.Context;
 import android.graphics.Typeface;
 import android.text.Editable;
@@ -28,7 +30,7 @@ public class GlassSearchBar extends FrameLayout {
 
     public GlassSearchBar(Context ctx, int accent) {
         super(ctx);
-        setBackground(new GlassDrawable(16f, accent, false));
+        setBackground(GlassFactory.create(16f, accent, false));
 
         input = new EditText(ctx);
         input.setBackground(null);

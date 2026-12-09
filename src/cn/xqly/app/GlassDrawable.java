@@ -72,6 +72,11 @@ public class GlassDrawable extends Drawable {
         invalidateSelf();
     }
 
+    /** 供满血框架 GlassDrawableFull 读取当前强调色做色散计算。 */
+    protected int getAccentColor() {
+        return accent;
+    }
+
     /** 烟熏玻璃：加深底色，让白色图标文字在浅色网页上依然清晰 */
     public void setSmoked(boolean b) {
         smoked = b;

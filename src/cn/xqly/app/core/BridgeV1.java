@@ -156,6 +156,7 @@ public final class BridgeV1 {
     public static String scopeFor(String appId) {
         if (AppRegistry.DEV_PORTAL_ID.equals(appId)) return "devportal:*";
         if (AppRegistry.AI_WORKBENCH_ID.equals(appId)) return "workbench:*";
+        if (AppRegistry.ACCOUNT_ID.equals(appId)) return "account:*";
         return null;
     }
 

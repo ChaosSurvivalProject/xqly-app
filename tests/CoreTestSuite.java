@@ -24,6 +24,7 @@ public final class CoreTestSuite {
         updateTests(h);
         manifestTests(h);
         designTests(h);
+        glassTierTests(h);
         flagTests(h);
         gameTests(h);
         searchTests(h);
@@ -554,6 +555,37 @@ public final class CoreTestSuite {
             isTrue(Math.abs(DesignTokens.contrastRatio(0xFF000000, 0xFFFFFFFF) - 21.0) < 0.01, "black/white=21");
             eqInt(DesignTokens.SPACE_1, 4, "grid");
             eqInt(DesignTokens.MIN_TOUCH, 48, "touch target");
+        });
+    }
+
+    // ---------------------------------------------------------------- 星穹玻璃双框架档位
+    private static void glassTierTests(TestHarness h) {
+        h.group("GlassTier 双框架档位选择（API34+ 满血 / 低版本兼容）");
+        h.test("满血阈值恰为 API34", () -> {
+            eqInt(cn.xqly.app.core.GlassTier.FULL_MIN_SDK, 34, "full min sdk");
+            eqInt(cn.xqly.app.core.GlassTier.COMPAT_MIN_SDK, 28, "compat min sdk");
+        });
+        h.test("API33 及以下走兼容框架", () -> {
+            ok(cn.xqly.app.core.GlassTier.forSdk(28) == cn.xqly.app.core.GlassTier.Tier.COMPAT, "api28 compat");
+            ok(cn.xqly.app.core.GlassTier.forSdk(33) == cn.xqly.app.core.GlassTier.Tier.COMPAT, "api33 compat");
+        });
+        h.test("API34+ 自动开启满血框架", () -> {
+            ok(cn.xqly.app.core.GlassTier.forSdk(34) == cn.xqly.app.core.GlassTier.Tier.FULL, "api34 full");
+            ok(cn.xqly.app.core.GlassTier.forSdk(35) == cn.xqly.app.core.GlassTier.Tier.FULL, "api35 full");
+        });
+        h.test("强制兼容覆盖高版本", () -> {
+            ok(cn.xqly.app.core.GlassTier.forSdk(35, true) == cn.xqly.app.core.GlassTier.Tier.COMPAT, "force compat");
+            ok(cn.xqly.app.core.GlassTier.forSdk(28, false) == cn.xqly.app.core.GlassTier.Tier.COMPAT, "low stays compat");
+        });
+        h.test("能力检测与最低版本", () -> {
+            isTrue(cn.xqly.app.core.GlassTier.supportsFull(34), "supports full 34");
+            isFalse(cn.xqly.app.core.GlassTier.supportsFull(33), "no full 33");
+            isTrue(cn.xqly.app.core.GlassTier.supported(28), "supported 28");
+            isFalse(cn.xqly.app.core.GlassTier.supported(27), "unsupported 27");
+        });
+        h.test("档位中文标签", () -> {
+            ok(cn.xqly.app.core.GlassTier.label(cn.xqly.app.core.GlassTier.Tier.FULL).contains("满血"), "full label");
+            ok(cn.xqly.app.core.GlassTier.label(cn.xqly.app.core.GlassTier.Tier.COMPAT).contains("兼容"), "compat label");
         });
     }
 

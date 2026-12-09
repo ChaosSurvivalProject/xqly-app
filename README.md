@@ -4,15 +4,22 @@
 
 **原生 Android**（Java + 系统 WebView），共用一套纯 Dart 业务核心。在线直连与离线镜像两种模式均可完整使用；内置「全站内容档案」与本地全文检索，离线时还有小游戏「方块合成」；支持平板 / 横屏 / 折叠屏自适应与可信自动更新。
 
-当前版本 **v2.4.0**（Android `versionCode=11`，最低系统 **Android 9 / API 28**）。
+当前版本 **v2.5.0**（Android `versionCode=12`，最低系统 **Android 9 / API 28**；Android 14+ 自动开启满血液态玻璃）。
 
 > 📦 直接到 [Releases](https://github.com/ChaosSurvivalProject/xqly-app/releases) 下载已正式签名的 Android APK，安装即用。
 
 > ⚠️ **重要公告：自 v2.4.0 起不再提供 Windows 安装包**。Windows 客户端（MSIX 安装版 / ZIP 便携版）已停止构建与发布，**后续版本只提供 Android APK**。历史版本的 Windows 产物仍保留在旧 Release 中可供下载，Win32 源码作为归档保留在 [`windows/`](windows/README.md) 目录，不再维护。请使用 Android 客户端或官网网页版。详见 [v2.4.0 发布说明](docs/RELEASE_NOTES_2.4.0.md)。
+> 📱 **自 v2.5.0 起不再提供 iOS 更新**：iOS 无法内置可公开分发的免费签名证书，正规分发需付费开发者账号，与本项目零依赖、免费开源目标不符。历史 iOS 工程与 OTA 分发代码仅作归档保留，不再更新；请继续使用 Android 端或官网网页版。
 
 ![界面预览](docs/界面预览.png)
 
 ---
+
+## v2.5.0 更新重点（双框架液态玻璃 · 离线美化 · 账号中心）
+
+- **双框架星穹玻璃**：引入 `GlassTier` 档位选择器（core 纯 Java，可测试）。**API 34+（Android 14+）自动启用满血框架** `GlassDrawableFull`——真实背景模糊 + 饱和度增强（RenderEffect）+ 色散折射 + 透镜边缘高光，接近 iOS Liquid Glass 质感；**API 28~33 继续使用兼容框架** `GlassDrawable`（纯 Canvas 绘制，不依赖 RenderEffect）。设置里可强制兼容档位（省电/低性能设备）。参考开源视觉参数思路（Kyant0/AndroidLiquidGlass 等），但**运行时零第三方依赖、无 Compose/Kotlin/Gradle**。详见 [第三方说明](docs/THIRD_PARTY.md)。
+- **离线界面美化 + 自定义背景**：档案 / 资料 / 小游戏三页统一注入背景层与设置面板，8 套预设壁纸（星穹/黎明/暮夜/极光/深空/余烬/霜白/苔野）+ 自定义纯色 + 自定义图片（仅 https/http/data:image）+ 文字可读性遮罩，localStorage 本机持久化，明暗主题自适应。
+- **账号中心**：照搬官网 `xqly.xt91tv.shop` 登录（帐密/验证码双模式）与注册（邮箱、邮箱验证码、8-32 位含字母数字密码、确认密码、滑块人机验证）及主题设置（外观模式/主题色/恢复默认）字段。**密码只做本地校验，绝不落盘、不上传**，认证跳转官网完成，不伪造登录态。
 
 ## v2.3.0 更新重点（AI 工作台 · 零依赖功能对标）
 
@@ -208,7 +215,7 @@ cmake --build windows/build --config Release   # 平台无关核心的编译/测
 
 ### 安装
 
-**方式一（推荐）**：到 [Releases](https://github.com/ChaosSurvivalProject/xqly-app/releases) 下载 `xqly-app-v2.4.0.apk`，点击安装；应用内也支持自动更新。
+**方式一（推荐）**：到 [Releases](https://github.com/ChaosSurvivalProject/xqly-app/releases) 下载 `xqly-app-v2.5.0.apk`，点击安装；应用内也支持自动更新。
 
 **方式二**：本地编译后 `adb install -r dist/星穹旅驿.apk`。
 
@@ -216,7 +223,7 @@ cmake --build windows/build --config Release   # 平台无关核心的编译/测
 
 ```bash
 sha256sum -c SHA256SUMS.txt
-apksigner verify --print-certs xqly-app-v2.4.0.apk | grep SHA-256
+apksigner verify --print-certs xqly-app-v2.5.0.apk | grep SHA-256
 # 期望: e1e8edc56e9700a27ab2cd4ba5f45fa0ba1bd9a88e4a261de7ef3684b3c21c05
 ```
 
@@ -239,7 +246,7 @@ python3 tools/gen_manifest.py      # 重建内容清单（内容未变化时保�
 export GH_TOKEN=<你的 Personal Access Token>
 bash scripts/publish.sh            # 推送源码（5 次重试 + 远端 HEAD 校验）
 python3 tools/gen_release_assets.py release/ 2.4.0   # 从真实产物生成摘要与 SBOM（仅 Android APK）
-gh release create v2.4.0 release/* --repo ChaosSurvivalProject/xqly-app \
+gh release create v2.5.0 release/* --repo ChaosSurvivalProject/xqly-app \
   --title "星穹旅驿 2.4.0 · Android" \
   --notes-file docs/RELEASE_NOTES_2.4.0.md --draft \
   --target "$(git rev-parse HEAD)"

@@ -1,5 +1,7 @@
 package cn.xqly.app.ui;
 
+import cn.xqly.app.GlassFactory;
+
 import android.content.Context;
 import android.graphics.drawable.Drawable;
 import android.widget.FrameLayout;
@@ -21,7 +23,7 @@ public class GlassCard extends FrameLayout {
 
     public GlassCard(Context ctx, int accent, float radiusDp, boolean smoked) {
         super(ctx);
-        glass = new GlassDrawable(radiusDp, accent, false);
+        glass = GlassFactory.create(radiusDp, accent, false);
         glass.setSmoked(smoked);
         setBackground(glass);
         setClipToOutline(true);
