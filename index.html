@@ -11,53 +11,43 @@
   <header class="hd">
     <div class="logo">✦</div>
     <h1>星穹旅驿 · 安装中心</h1>
-    <p>官方开源客户端的统一下载入口。Android 直接安装；iOS 需自签后侧载。</p>
+    <p>官方开源客户端的统一下载入口。Android 直接安装；iOS 已停止更新。</p>
   </header>
 
   <section class="card">
     <div class="card-head">
       <div>
-        <div class="title">Android · v2.4.0</div>
-        <div class="sub">最低 Android 9（API 28）· 正式签名 APK</div>
+        <div class="title">Android · v2.5.0</div>
+        <div class="sub">最低 Android 9（API 28）· Android 14+ 满血液态玻璃 · 正式签名 APK</div>
       </div>
       <div class="badges"><span class="badge ok">可直接安装</span></div>
     </div>
     <a class="btn primary" href="https://github.com/ChaosSurvivalProject/xqly-app/releases/latest">前往 Release 下载 APK</a>
-    <p class="note">下载后用文件管理器打开 APK 即可安装；首次需允许「未知来源」。</p>
+    <p class="note">下载后用文件管理器打开 APK 即可安装；首次需允许「未知来源」。v2.5.0 新增：双框架液态玻璃（API34+ 满血）、离线界面美化与自定义背景、账号中心（字段照搬官网，凭证不落地）。</p>
   </section>
 
   <section class="card">
     <div class="card-head">
       <div>
-        <div class="title">iOS · 最低 iOS 15</div>
-        <div class="sub">源码工程 + OTA 分发服务器已开源</div>
+        <div class="title">iOS · 已停止更新</div>
+        <div class="sub">自 v2.5.0 起不再提供 iOS 更新与安装包</div>
       </div>
-      <div class="badges"><span class="badge warn">需自签名</span></div>
+      <div class="badges"><span class="badge bad">已停止更新</span></div>
     </div>
-    <div class="alert">
-      <b>本页不提供「点一下就装」的 IPA。</b><br>
-      Apple 不允许公开分发的免费证书；任何号称内置的共享证书都已被吊销、随时闪退且违反条款。
-      请用你自己的 Apple 账号按指南签名安装。
+    <div class="alert alert-warn">
+      <b>iOS 端已停止维护。</b><br>
+      iOS 无法内置可公开分发的免费签名证书，正规分发需付费开发者账号，与本项目零依赖、免费开源的目标不符。历史 iOS 工程与 OTA 分发代码仅作归档保留，不再更新。请继续使用 Android 端或官网网页版。
     </div>
     <div class="btn-row">
       <a class="btn" href="https://github.com/ChaosSurvivalProject/xqly-app/tree/main">查看源码仓库</a>
       <a class="btn" href="https://github.com/ChaosSurvivalProject/xqly-app/releases/latest">查看全部版本</a>
     </div>
-    <details>
-      <summary>iOS 三种安装方式（按推荐排序）</summary>
-      <ol>
-        <li><b>TestFlight</b>：$99/年开发者账号，最稳定，无 7 天限制。</li>
-        <li><b>Ad Hoc / 企业 OTA</b>：自有证书签名后，用本仓库的 OTA 服务器分发。</li>
-        <li><b>免费 Apple ID 自签</b>：AltStore / SideStore，零成本，但 7 天需重签、最多 3 个 App。</li>
-      </ol>
-      <p class="note">具体步骤见源码仓库 <code>xqly-ios/docs/CERTIFICATES.md</code> 与 <code>OTA_DEPLOY.md</code>。</p>
-    </details>
   </section>
 
   <section class="card info">
     <div class="title">关于本站</div>
     <p>本页由 GitHub Pages 托管，永久免费、HTTPS 安全访问。此前文档中出现的 <code>ota.example.com</code> 仅为示例占位符，并非真实服务器，已由本页取代。</p>
-    <p>自 v2.4.0 起最低 Android 9 / iOS 15，不再提供 Windows 安装包。</p>
+    <p>自 v2.5.0 起最低 Android 9；不再提供 Windows 与 iOS 安装包。</p>
   </section>
 
   <footer>
