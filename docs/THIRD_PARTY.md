@@ -86,3 +86,7 @@ v2.3.0 的 AI 工作台是 `dphmoblie/deepseek-harness-android` 的**零依赖�
 但其 AI 能力依赖 AGPL-3.0 工具链、GPL-2.0 PRoot、Ubuntu 24.04 与 Node.js；
 本项目**不含这些组件**，故不承担其 AGPL/GPL 义务。
 上游组件的来源、版本与哈希记录在其自身 `THIRD_PARTY_NOTICES.md`，可供审计对照。
+
+## 液态折射光学内核的参考边界
+
+v2.6.0 的折射镜片（`core/RefractionOptics`、`GlassLens`）**借鉴了** `yinzige/liquid-glass`（0BSD 许可）的液态玻璃光学**设计思想**——胶囊深度场、单调光线弯曲、RGB 色散、轨道高光、日夜双调光、盒式模糊等视觉参数与数学思路。本项目**未复制、链接、内置或分发**其任何源码、AAR 或二进制；`RefractionOptics` 为独立重写的纯 Java 实现，运行时零第三方依赖。0BSD 许可允许自由使用、修改与再发布且不强制署名，此处主动记录参考来源以保持供应链透明。

@@ -41,9 +41,16 @@ public class GlassDock extends LinearLayout {
 
     private final DockItem[] items = new DockItem[ITEMS.length];
     private final GlassDrawable glass;
+    private final RefractionLens lens = new RefractionLens();   // 液态折射镜片（借鉴 liquid-glass 光学内核）
     private OnDockClick listener;
     private int active = 0;
     private float scale = 1f;
+    private boolean dayMode = false;         // 日间/夜间调光，随主题切换
+    private boolean lensEnabled = true;      // 可在 ECO / 低性能设备关闭
+
+    // 镜片跟手滑动与抬起淡退状态
+    private float lensX = -1f, lensPower = 0f;
+    private ValueAnimator lensAnim;
 
     // 邻近放大插值状态
     private final float[] mag = new float[ITEMS.length];
@@ -79,6 +86,15 @@ public class GlassDock extends LinearLayout {
             addView(it);
         }
         for (int i = 0; i < mag.length; i++) mag[i] = 1f;
+        // 镜片采样源：只重绘底栏自身的图标与文字，不触碰 WebView / 其他界面
+        lens.setSourcePainter(c -> {
+            float w = getWidth(), h = getHeight();
+            float cell = w / ITEMS.length;
+            for (int i = 0; i < items.length; i++) {
+                float cx = (i + 0.5f) * cell;
+                items[i].paintLensGlyph(c, cx, h, density, scale);
+            }
+        });
         setActive(0);
         post(() -> { if (glass != null) glass.startFlow(); });
     }
@@ -86,7 +102,12 @@ public class GlassDock extends LinearLayout {
     @Override protected void onSizeChanged(int w, int h, int ow, int oh) {
         super.onSizeChanged(w, h, ow, oh);
         glass.setBounds(0, 0, w, h);
-        if (w > 0 && !touching) { updateTargets(); startMagnify(); }
+        if (w > 0) {
+            lens.layout(w, h, getResources().getDisplayMetrics().density, ITEMS.length);
+            lensX = itemCenter(active, w);
+            lens.capture();
+            if (!touching) { updateTargets(); startMagnify(); }
+        }
     }
 
     @Override protected void onDraw(Canvas canvas) {
@@ -97,6 +118,11 @@ public class GlassDock extends LinearLayout {
 
     @Override protected void dispatchDraw(Canvas canvas) {
         super.dispatchDraw(canvas);        // 先画子项（含放大后的图标）
+        // 液态折射镜片：叠在子项之上，按下时跟手滑动、抬起后连续淡退
+        if (lensEnabled && lensPower > 0.001f && lensX >= 0) {
+            lens.setPose(lensX, getWidth(), getHeight(), lensPower, dayMode);
+            lens.draw(canvas, Math.min(1f, lensPower * 1.15f));
+        }
         if (ripple > 0.001f && rippleX >= 0) {
             float maxR = getWidth() * 0.55f * (0.35f + ripple);
             ripplePaint.setShader(new android.graphics.RadialGradient(rippleX, rippleY, maxR,
@@ -116,10 +142,49 @@ public class GlassDock extends LinearLayout {
         glass.setAccent(index == 1 ? DAWN : (index == 2 ? SKY : DUSK));
         updateTargets();
         startMagnify();
+        // 折射镜片吸附到新选中项：先抬起满强度，再连续淡退
+        lens.capture();
+        playLens(index);
         invalidate();
     }
 
     public int getActive() { return active; }
+
+    /** 主题切换时同步镜片的日间/夜间调光。 */
+    public void setDayMode(boolean day) {
+        if (dayMode == day) return;
+        dayMode = day;
+        invalidate();
+    }
+
+    /** ECO / 低性能设备可关闭折射镜片，退回静态玻璃。 */
+    public void setLensEnabled(boolean enabled) {
+        if (lensEnabled == enabled) return;
+        lensEnabled = enabled;
+        if (!enabled) { lensPower = 0f; if (lensAnim != null) lensAnim.cancel(); }
+        invalidate();
+    }
+
+    private float itemCenter(int index, float w) {
+        return (index + 0.5f) * (w / (float) ITEMS.length);
+    }
+
+    /** 镜片抬起 → 吸附到目标 → 连续淡退（对应原 GlassScreen 的 lift/settle 时间线）。 */
+    private void playLens(int index) {
+        if (!lensEnabled || getWidth() <= 0) return;
+        if (lensAnim != null) lensAnim.cancel();
+        lensX = itemCenter(index, getWidth());
+        lensAnim = ValueAnimator.ofFloat(0f, 1f);
+        lensAnim.setDuration(430);
+        lensAnim.setInterpolator(new android.view.animation.DecelerateInterpolator(1.5f));
+        lensAnim.addUpdateListener(a -> {
+            float t = (float) a.getAnimatedValue();
+            // 前 35% 抬起到满折射，其后平滑淡退但不完全定格
+            lensPower = t < 0.35f ? (t / 0.35f) : (1f - (t - 0.35f) / 0.65f) * 0.92f;
+            invalidate();
+        });
+        lensAnim.start();
+    }
 
     /** 大屏/横屏：切换为竖向导航栏（Navigation Rail），避免挤压正文。 */
     public void setVerticalRail(boolean vertical) {
@@ -227,16 +292,28 @@ public class GlassDock extends LinearLayout {
                 touching = true; touchX = e.getX(); touchY = e.getY();
                 updateTargets(); startMagnify();
                 spawnRipple(e.getX(), e.getY());
+                if (lensEnabled && !rail) {
+                    if (lensAnim != null) lensAnim.cancel();
+                    lensX = touchX;
+                    lensPower = 1f;         // 按住即抬起满折射，镜片跟手
+                    lens.capture();
+                }
                 return true;
             case MotionEvent.ACTION_MOVE:
                 touchX = e.getX(); touchY = e.getY();
                 updateTargets();
+                if (lensEnabled && !rail) { lensX = touchX; invalidate(); }
                 return true;
             case MotionEvent.ACTION_UP:
             case MotionEvent.ACTION_CANCEL: {
                 int idx = indexFromX(rail ? (touchY < 0 ? e.getY() : touchY) : (touchX < 0 ? e.getX() : touchX));
                 touching = false; touchX = -1f; touchY = -1f;
                 updateTargets(); startMagnify();
+                if (lensEnabled && !rail) {
+                    // 松手吸附到落点并淡退（若随后 setActive 触发则以其为准）
+                    lensX = itemCenter(idx, getWidth());
+                    playLens(idx);
+                }
                 if (e.getActionMasked() == MotionEvent.ACTION_UP && listener != null) {
                     listener.onClick(idx, ITEMS[idx][0]);
                 }
@@ -275,6 +352,21 @@ public class GlassDock extends LinearLayout {
         }
 
         void setActive(boolean b) { isActive = b; }
+
+        /**
+         * 在离屏 Canvas 上绘制本格图标与文字，作为折射镜片的采样源。
+         * 坐标按 cx（格中心）/ h（栏高）给定，与真实子项绘制保持同一套矢量图标。
+         */
+        void paintLensGlyph(Canvas c, float cx, float h, float density, float scale) {
+            float iconSize = 23 * density * scale;
+            float iconCy = h * 0.42f;
+            int col = isActive ? 0xFFFFE1A8 : Color.argb(210, 226, 234, 255);
+            icon.setColor(col);
+            icon.setStrokeWidth((isActive ? 2.0f : 1.7f) * density * scale);
+            icon.setShader(null);
+            drawIcon(c, index, cx, iconCy, iconSize, icon, col);
+            icon.setShader(null);
+        }
 
         @Override protected void onDraw(Canvas c) {
             float w = getWidth(), h = getHeight();

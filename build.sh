@@ -15,8 +15,8 @@ BT="$SDK/build-tools/$BT_VER"
 JAR="$SDK/platforms/$PLATFORM/android.jar"
 
 # 版本唯一真源：Manifest 与 MainActivity 必须与此一致，防止漂移
-V_CODE=12
-V_NAME=2.5.0
+V_CODE=13
+V_NAME=2.6.0
 
 OUT="${OUT:-$ROOT/dist/星穹旅驿.apk}"
 KS_PASS="${KS_PASS:-xqly2026}"
@@ -68,7 +68,7 @@ python3 tools/gen_manifest.py --check
 echo "=== [3/12] Dart 共享业务核心测试（190 用例）==="
 ( cd "$ROOT/shared" && "$DART" test/run_tests.dart .. | tail -4 )
 
-echo "=== [4/12] JVM 逻辑测试（core，零依赖，144 用例）==="
+echo "=== [4/12] JVM 逻辑测试（core，零依赖，159 用例）==="
 bash tests/run-tests.sh | tail -4
 
 echo "=== [5/12] Node 游戏规则引擎与 dev-portal 前端桥测试 ==="

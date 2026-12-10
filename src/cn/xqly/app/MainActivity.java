@@ -81,8 +81,8 @@ public class MainActivity extends Activity implements WebBridge.Host {
     private static final int DAWN = 0xFFFFCE86;
     private static final int DUSK = 0xFFA87CFF;
 
-    public static final String VERSION_NAME = "2.5.0";
-    public static final int VERSION_CODE = 12;
+    public static final String VERSION_NAME = "2.6.0";
+    public static final int VERSION_CODE = 13;
 
     private FrameLayout root;
     private WebView web, archiveWeb, gameWeb, devPortalWeb, workbenchWeb, accountWeb;
@@ -271,7 +271,12 @@ public class MainActivity extends Activity implements WebBridge.Host {
         root.setBackgroundColor(bg);
         if (web != null) web.setBackgroundColor(bg);
         boolean anim = displayMode == DesignTokens.Mode.GLASS && FeatureGate.enabled(this, "glass_anim");
-        if (dock != null) { if (anim) dock.startFlow(); else dock.stopFlow(); }
+        if (dock != null) {
+            if (anim) dock.startFlow(); else dock.stopFlow();
+            // 折射镜片随主题切换日夜调光；ECO 增强可读档关闭镜片退回静态玻璃
+            dock.setDayMode(theme == DesignTokens.Theme.LIGHT);
+            dock.setLensEnabled(displayMode == DesignTokens.Mode.GLASS);
+        }
         if (pillGlass != null) { if (anim) pillGlass.startFlow(); else pillGlass.stopFlow(); }
         glow.setReducedMotion(!anim);
         applyWebTheme();

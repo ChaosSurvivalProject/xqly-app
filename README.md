@@ -4,7 +4,7 @@
 
 **原生 Android**（Java + 系统 WebView），共用一套纯 Dart 业务核心。在线直连与离线镜像两种模式均可完整使用；内置「全站内容档案」与本地全文检索，离线时还有小游戏「方块合成」；支持平板 / 横屏 / 折叠屏自适应与可信自动更新。
 
-当前版本 **v2.5.0**（Android `versionCode=12`，最低系统 **Android 9 / API 28**；Android 14+ 自动开启满血液态玻璃）。
+当前版本 **v2.6.0**（Android `versionCode=13`，最低系统 **Android 9 / API 28**；Android 14+ 自动开启满血液态玻璃，底栏新增跟手液态折射镜片）。
 
 > 📦 直接到 [Releases](https://github.com/ChaosSurvivalProject/xqly-app/releases) 下载已正式签名的 Android APK，安装即用。
 
@@ -14,6 +14,15 @@
 ![界面预览](docs/界面预览.png)
 
 ---
+
+## v2.6.0 更新重点（液态折射镜片底栏）
+
+借鉴开源项目 [yinzige/liquid-glass](https://github.com/yinzige/liquid-glass)（0BSD）的液态玻璃光学思想，以自研纯 Java 内核实现，**运行时零第三方依赖**：
+
+- **折射光学内核 `core/RefractionOptics`**：胶囊有符号深度场、单调光线弯曲放大、RGB 通道色散、唇边轨道高光、日夜双调光、两遍盒式模糊。零 Android 依赖、可 JVM 测试。
+- **跟手镜片底栏 `RefractionLens`**：按下镜片抬起并跟手滑动、松手吸附落点并连续淡退；只采样底栏自身绘制的图标与文字（离屏 Canvas），**不读取 WebView / 其他应用 / 系统界面**。随主题切换日夜调光，ECO / 增强可读档可关闭。详见 [v2.6.0 发布说明](docs/RELEASE_NOTES_2.6.0.md)。
+
+![折射镜片底栏预览（日间/夜间）](docs/折射镜片底栏预览.png)
 
 ## v2.5.0 更新重点（双框架液态玻璃 · 离线美化 · 账号中心）
 
@@ -245,10 +254,10 @@ python3 tools/gen_manifest.py      # 重建内容清单（内容未变化时保�
 ```bash
 export GH_TOKEN=<你的 Personal Access Token>
 bash scripts/publish.sh            # 推送源码（5 次重试 + 远端 HEAD 校验）
-python3 tools/gen_release_assets.py release/ 2.4.0   # 从真实产物生成摘要与 SBOM（仅 Android APK）
-gh release create v2.5.0 release/* --repo ChaosSurvivalProject/xqly-app \
-  --title "星穹旅驿 2.4.0 · Android" \
-  --notes-file docs/RELEASE_NOTES_2.4.0.md --draft \
+python3 tools/gen_release_assets.py release/ 2.6.0   # 从真实产物生成摘要与 SBOM（仅 Android APK）
+gh release create v2.6.0 release/* --repo ChaosSurvivalProject/xqly-app \
+  --title "星穹旅驿 2.6.0 · Android" \
+  --notes-file docs/RELEASE_NOTES_2.6.0.md --draft \
   --target "$(git rev-parse HEAD)"
 ```
 

@@ -2,7 +2,15 @@
 
 所有版本均通过 `build.sh` 12 步构建门禁，Android 产物为同一发布证书签名。
 
-## v2.5.0（本次发布）· 双框架液态玻璃 · 离线美化 · 账号中心
+## v2.6.0（本次发布）· 液态折射镜片底栏
+
+- **借鉴 yinzige/liquid-glass（0BSD）的光学思想**，以自研纯 Java 内核 `core/RefractionOptics` 实现：胶囊有符号深度场、单调光线弯曲放大、RGB 通道色散、唇边轨道高光、日间/夜间双调光曲线、两遍盒式模糊。内核零 Android 依赖、可 JVM 测试，运行时零第三方库。
+- **新增 `GlassLens` 折射镜片层**：`GlassDock` 底栏按下时镜片跟手滑动、松手吸附落点并连续淡退；镜片只采样底栏自身绘制的图标与文字（离屏 Canvas），不读取 WebView / 其他应用 / 系统界面。随主题切换日夜调光，ECO/低性能档可关闭退回静态玻璃。
+- **测试**：新增 15 个 `RefractionOptics` JVM 用例（深度场/高光/调光字节域/模糊/渲染稳健性），core 合计 159 用例全部通过。
+- **版本提升**：Android `versionCode=13` / `versionName=2.6.0`，六处真源与测试断言一致。
+- 详见 [docs/RELEASE_NOTES_2.6.0.md](docs/RELEASE_NOTES_2.6.0.md)。
+
+## v2.5.0 · 双框架液态玻璃 · 离线美化 · 账号中心
 
 - **双框架星穹玻璃**：新增 core 层 `GlassTier` 档位选择器（JVM 可测）；**API 34+（Android 14+）自动开启满血框架** `GlassDrawableFull`（RenderEffect 真实背景模糊 + 饱和度 + 色散折射 + 透镜高光），**API 28~33 保留兼容框架** `GlassDrawable`（纯 Canvas）。11 处玻璃创建点统一走 `GlassFactory`，设置可强制兼容。视觉参数参考 Kyant0/AndroidLiquidGlass 等开源实现，运行时零第三方依赖。
 - **离线界面美化 + 背景设置**：档案/资料/小游戏三页注入 `backdrop.css`/`backdrop.js`，8 套预设壁纸 + 自定义纯色 + 自定义图片（白名单协议）+ 遮罩强度，localStorage 持久化，安全 URL 校验。

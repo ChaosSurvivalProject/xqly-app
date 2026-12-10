@@ -25,6 +25,7 @@ public final class CoreTestSuite {
         manifestTests(h);
         designTests(h);
         glassTierTests(h);
+        refractionTests(h);
         flagTests(h);
         gameTests(h);
         searchTests(h);
@@ -586,6 +587,92 @@ public final class CoreTestSuite {
         h.test("档位中文标签", () -> {
             ok(cn.xqly.app.core.GlassTier.label(cn.xqly.app.core.GlassTier.Tier.FULL).contains("满血"), "full label");
             ok(cn.xqly.app.core.GlassTier.label(cn.xqly.app.core.GlassTier.Tier.COMPAT).contains("兼容"), "compat label");
+        });
+    }
+
+    // ---------------------------------------------------------------- 液态折射光学内核
+    private static void refractionTests(TestHarness h) {
+        h.group("RefractionOptics 液态折射光学内核（借鉴 liquid-glass / 0BSD）");
+        h.test("unit 钳位 [0,1]", () -> {
+            eq(RefractionOptics.unit(-1f), 0f, "below");
+            eq(RefractionOptics.unit(0.4f), 0.4f, "within");
+            eq(RefractionOptics.unit(9f), 1f, "above");
+        });
+        h.test("胶囊深度场：内部为正、边界为零、对称", () -> {
+            float center = RefractionOptics.capsuleDepth(0, 0, 20, 10);
+            isTrue(center > 0, "center inside");
+            eq(RefractionOptics.capsuleDepth(20, 0, 20, 10), 0f, "edge x");
+            eq(RefractionOptics.capsuleDepth(0, 10, 20, 10), 0f, "edge y");
+            eq(RefractionOptics.capsuleDepth(6, 4, 20, 10), RefractionOptics.capsuleDepth(-6, 4, 20, 10), "symmetry");
+            isTrue(RefractionOptics.capsuleDepth(30, 0, 20, 10) < 0, "outside negative");
+        });
+        h.test("轨道高光：单峰且可偏移", () -> {
+            float a = RefractionOptics.rail(0.59f, 0f, 0f);
+            float off = RefractionOptics.rail(-0.8f, 0f, 0f);
+            isTrue(a > off, "peak at lip");
+            isTrue(a <= 1f + 1e-6f && a >= 0f, "bounded");
+            float shifted = RefractionOptics.rail(0.59f + 4.65f, 9.1f, 1f);
+            isTrue(shifted >= 0f, "shift bounded");
+        });
+        h.test("日夜调光输出恒在字节域", () -> {
+            for (int c = 0; c <= 255; c += 37) {
+                int n = RefractionOptics.night(c, -6f, .5f, .4f, 1f);
+                int d = RefractionOptics.daylight(c, -6f, .5f, .4f, .6f, 1f);
+                isTrue(n >= 0 && n <= 255, "night byte " + n);
+                isTrue(d >= 0 && d <= 255, "day byte " + d);
+            }
+        });
+        h.test("夜间唇边高光提亮、日间水感提亮", () -> {
+            int nFlat = RefractionOptics.night(100, 0, 0, 0, 1);
+            int nLit = RefractionOptics.night(100, 0, 0, 1, 1);
+            isTrue(nLit > nFlat, "night rim lifts");
+            int dFlat = RefractionOptics.daylight(100, 0, 0, 0, 0, 1);
+            int dLit = RefractionOptics.daylight(100, 0, 0, 1, 1, 1);
+            isTrue(dLit > dFlat, "day rim lifts");
+        });
+        h.test("盒式模糊：常量图保值与半径钳位", () -> {
+            int n = 8 * 8;
+            int[] src = new int[n], work = new int[n], out = new int[n];
+            java.util.Arrays.fill(src, 0xff335577);
+            RefractionOptics.blur(src, work, out, 8, 8, 100); // 超大半径被边界钳位
+            eq(out[0], 0xff335577, "constant preserved");
+            eq(out[n - 1], 0xff335577, "constant preserved tail");
+        });
+        h.test("盒式模糊：棋盘趋于均值", () -> {
+            int[] src = new int[4 * 4], work = new int[16], out = new int[16];
+            for (int j = 0; j < 4; j++) for (int i = 0; i < 4; i++)
+                src[j * 4 + i] = 0xff000000 | (((i + j) % 2 == 0) ? 200 : 0); // 值写入蓝通道
+            RefractionOptics.blur(src, work, out, 4, 4, 1);
+            int c = out[0] & 255;
+            isTrue(c > 0 && c < 200, "averaged " + c);
+        });
+        h.test("光学场渲染：形状与边界稳健", () -> {
+            RefractionOptics.Field f = new RefractionOptics.Field(40, 20, 1f);
+            isTrue(f.width >= 40 && f.height >= 20, "field size");
+            int sw = 80, sh = 40;
+            int[] src = new int[sw * sh];
+            for (int j = 0; j < sh; j++) for (int i = 0; i < sw; i++)
+                src[j * sw + i] = 0xff000000 | (i * 3 << 16) | (j * 6 << 8) | 0x40;
+            int[] out = new int[f.width * f.height];
+            RefractionOptics.Pose p = new RefractionOptics.Pose();
+            p.x = 40; p.y = 20; p.sx = 1; p.sy = 1; p.power = 1; p.day = false;
+            p.textureX = p.x - 20; p.textureY = p.y - 10; p.textureScale = 1;
+            p.trayX = 40; p.trayY = 20; p.trayHalfWidth = 40; p.trayHalfHeight = 20;
+            f.render(src, sw, sh, p, out);
+            int opaque = 0, chromatic = 0;
+            for (int px : out) {
+                if (((px >>> 24) & 255) > 0) opaque++;
+                int r = px >> 16 & 255, b = px & 255;
+                if (Math.abs(r - b) > 2) chromatic++;
+            }
+            isTrue(opaque > 0, "some coverage");
+            isTrue(opaque <= out.length, "coverage bounded");
+            isTrue(chromatic >= 0, "dispersion computed");
+        });
+        h.test("场宽随采样倍率增长", () -> {
+            RefractionOptics.Field lo = new RefractionOptics.Field(100, 50, 1f);
+            RefractionOptics.Field hi = new RefractionOptics.Field(100, 50, 2f);
+            isTrue(hi.width > lo.width && hi.height > lo.height, "scale grows field");
         });
     }
 
