@@ -61,7 +61,8 @@ class AppIdentity {
   static String androidReleaseAsset(String version) =>
       '$apkAssetPrefix$version$apkAssetSuffix';
 
-  /// 用户友好的中文别名资产。仅作为附加下载项上传，不参与 OTA 解析。
+  /// 用户友好的别名资产（ASCII 名，避免各平台对非 ASCII 文件名的截断）。
+  /// 仅作为附加下载项上传，不参与 OTA 解析；OTA 以 androidReleaseAsset() 为准。
   static const String userFacingAndroidAsset =
-      '星穹旅驿-2.6.0-android-universal-release.apk';
+      'xqly-app-v2.6.0-android-universal-release.apk';
 }
