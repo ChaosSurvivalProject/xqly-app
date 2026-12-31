@@ -2,7 +2,16 @@
 
 所有版本均通过 `build.sh` 12 步构建门禁，Android 产物为同一发布证书签名。
 
-## v2.6.0（本次发布）· 液态折射镜片底栏
+## v2.7.0（本次发布）· 离线内置网页版 Minecraft
+
+- **完整内置网页版 MC**：将微云选定的 `starrealm-web-client-1.21.11-fabric-site.zip` 解压内置到 `assets/mc/`（约 111 MiB），底栏新增第 8 项「MC」与游戏页入口卡片，`McActivity` 全屏横屏承载。
+- **虚拟安全来源本地供流**：`McLocalSite` 定义 `https://mc.local/mc/...` 并默认拒绝外链/穿越/端口/编码绕过；`shouldInterceptRequest` 从 APK `assets/` 直接供出，无本机端口、无外网依赖；启动页内置四大核心 SHA-256 校验。
+- **手机触控适配**：修复纯触屏设备卡在「press any key to enable sound」音频门槛（启动页派发等价 `Enter` + 宿主注入可信 `KEYCODE_ENTER` 双重兜底）；加载虚拟摇杆/动作键/快捷栏；引擎与画质切换、双击返回退出、低配 `simulationDistance=5`。
+- **构建与门禁**：新增 `tools/check_mc_bundle.py`（14 必备文件 + SHA-256 + 零外链）与 APK 内 MC 入口字节比对；三大 30MB+ 运行时包 store + `zipalign -p 4` 页对齐并补 `Content-Length`；`MANIFEST.json` 排除 `mc/`，流式哈希覆盖 241 个可更新文件；`CoreTestSuite` 新增 `McLocalSite` 5 个 JVM 用例，core 合计 164 用例，全套 413 用例通过。
+- **版本提升**：Android `versionCode=14` / `versionName=2.7.0`，版本真源与测试断言一致；正式签名产物约 117 MiB，在 OTA 120 MiB 上限内。
+- 详见 [docs/RELEASE_NOTES_2.7.0.md](docs/RELEASE_NOTES_2.7.0.md)（含沙箱无 KVM、未能启动真实 Android Emulator 的如实说明与第三方授权边界）。
+
+## v2.6.0 · 液态折射镜片底栏
 
 - **借鉴 yinzige/liquid-glass（0BSD）的光学思想**，以自研纯 Java 内核 `core/RefractionOptics` 实现：胶囊有符号深度场、单调光线弯曲放大、RGB 通道色散、唇边轨道高光、日间/夜间双调光曲线、两遍盒式模糊。内核零 Android 依赖、可 JVM 测试，运行时零第三方库。
 - **新增 `GlassLens` 折射镜片层**：`GlassDock` 底栏按下时镜片跟手滑动、松手吸附落点并连续淡退；镜片只采样底栏自身绘制的图标与文字（离屏 Canvas），不读取 WebView / 其他应用 / 系统界面。随主题切换日夜调光，ECO/低性能档可关闭退回静态玻璃。

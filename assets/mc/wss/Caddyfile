@@ -1,0 +1,12 @@
+# 方案 6.3-A（推荐）：Caddy 反代 WSS 入口
+# 替换：ws.你的域名、<与 eagler_forwarding.secret 一致的值>
+# 客户端静态页请另用静态站点托管（https://mc.你的域名/），不要与本 WSS 入口混在同一路径。
+# 启动：caddy run --config Caddyfile
+
+ws.你的域名 {
+    reverse_proxy 127.0.0.1:12000 {
+        header_up X-Real-IP {remote_host}
+        header_up X-Eagler-Secret <与 eagler_forwarding.secret 一致的值>
+    }
+    encode zstd gzip
+}

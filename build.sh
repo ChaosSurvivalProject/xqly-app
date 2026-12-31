@@ -15,8 +15,8 @@ BT="$SDK/build-tools/$BT_VER"
 JAR="$SDK/platforms/$PLATFORM/android.jar"
 
 # 版本唯一真源：Manifest 与 MainActivity 必须与此一致，防止漂移
-V_CODE=13
-V_NAME=2.6.0
+V_CODE=14
+V_NAME=2.7.0
 
 OUT="${OUT:-$ROOT/dist/星穹旅驿.apk}"
 KS_PASS="${KS_PASS:-xqly2026}"
@@ -64,11 +64,12 @@ python3 tools/gen_search_index.py
 python3 tools/gen_manifest.py
 python3 tools/gen_search_index.py --check
 python3 tools/gen_manifest.py --check
+python3 tools/check_mc_bundle.py
 
 echo "=== [3/12] Dart 共享业务核心测试（190 用例）==="
 ( cd "$ROOT/shared" && "$DART" test/run_tests.dart .. | tail -4 )
 
-echo "=== [4/12] JVM 逻辑测试（core，零依赖，159 用例）==="
+echo "=== [4/12] JVM 逻辑测试（core，零依赖，164 用例）==="
 bash tests/run-tests.sh | tail -4
 
 echo "=== [5/12] Node 游戏规则引擎与 dev-portal 前端桥测试 ==="
@@ -107,8 +108,11 @@ echo "=== [10/12] 组装 APK（dex + assets）并对齐 ==="
 cp build/base.apk build/unsigned.apk
 cp build/dex/classes.dex build/staging/
 cp -r assets build/staging/assets
-( cd build/staging && zip -q -r ../unsigned.apk . )
-"$BT/zipalign" -f 4 build/unsigned.apk build/aligned.apk
+# 内置 MC 的三个 30MB+ 运行时包以 store 方式打包并做 4KB 页对齐，
+# 让 AssetManager 运行时直接 mmap 读取，避免每次启动解压数十 MB。
+MC_BIG="assets/mc/game.epw assets/mc/js-runtime/assets.epk assets/mc/js-runtime/classes.js"
+( cd build/staging && zip -q -r ../unsigned.apk . -x $MC_BIG && zip -q -r -0 ../unsigned.apk $MC_BIG )
+"$BT/zipalign" -f -p 4 build/unsigned.apk build/aligned.apk
 
 echo "=== [11/12] 校验 APK 内随包资源字节一致 ==="
 # 清单本身必须与源码树一致（防止打包阶段被替换）
@@ -119,7 +123,10 @@ cmp -s assets/MANIFEST.json build/apk-manifest.json || {
 unzip -p build/aligned.apk assets/design-tokens.css > build/apk-tokens.css
 cmp -s assets/design-tokens.css build/apk-tokens.css || {
   echo "APK 内 design-tokens.css 与源码不一致" >&2; exit 1; }
-echo "  MANIFEST.json / design-tokens.css 字节一致"
+unzip -p build/aligned.apk assets/mc/index.html > build/apk-mc-index.html
+cmp -s assets/mc/index.html build/apk-mc-index.html || {
+  echo "APK 内 MC 离线入口与源码不一致" >&2; exit 1; }
+echo "  MANIFEST.json / design-tokens.css / MC 离线入口字节一致"
 
 echo "=== [12/12] 签名与产物校验 ==="
 if [ -z "${KS:-}" ]; then

@@ -10,11 +10,11 @@ class AppIdentity {
   static const String androidPackage = 'cn.xqly.app';
 
   /// 当前业务版本：Android 与 Windows 使用同一个业务版本，不复制规则实现。
-  static const String versionName = '2.6.0';
-  static const int versionCode = 13;
+  static const String versionName = '2.7.0';
+  static const int versionCode = 14;
 
   /// Windows 四段版本（源码头保留，自 v2.4.0 起不再产出 Windows 安装包）。
-  static const String windowsVersion = '2.6.0.0';
+  static const String windowsVersion = '2.7.0.0';
 
   static const String publisher = 'ChaosSurvivalProject';
   static const String repo = 'ChaosSurvivalProject/xqly-app';
@@ -64,5 +64,5 @@ class AppIdentity {
   /// 用户友好的别名资产（ASCII 名，避免各平台对非 ASCII 文件名的截断）。
   /// 仅作为附加下载项上传，不参与 OTA 解析；OTA 以 androidReleaseAsset() 为准。
   static const String userFacingAndroidAsset =
-      'xqly-app-v2.6.0-android-universal-release.apk';
+      'xqly-app-v2.7.0-android-universal-release.apk';
 }

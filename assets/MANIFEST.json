@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": 1796837646,
+  "version": 1798701734,
   "files": [
     {
       "p": "archive.html",
@@ -39,8 +39,8 @@
     },
     {
       "p": "game.html",
-      "sha256": "4c01505c9a8825af6e82d02cc5ff940eab30b6ab67e764c91459b4b6902900e2",
-      "size": 13311
+      "sha256": "16fad16363ade8e76d7e53b11829418de0696fa0710f6d514e2d8cfbbcb1261e",
+      "size": 13852
     },
     {
       "p": "library.css",

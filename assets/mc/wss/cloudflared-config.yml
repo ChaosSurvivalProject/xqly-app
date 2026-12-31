@@ -1,0 +1,17 @@
+# 方案 6.3-C：Cloudflare Tunnel（无公网端口 / 无证书时）
+# 替换：<你的 tunnel UUID>、ws.你的域名
+# 启动：cloudflared tunnel --config config.yml run
+# Cloudflare 边缘提供 TLS，浏览器连 wss://ws.你的域名，隧道回源到本机 12000。
+
+tunnel: <你的 tunnel UUID>
+credentials-file: /root/.cloudflared/<你的 tunnel UUID>.json
+ingress:
+  - hostname: ws.你的域名
+    service: http://127.0.0.1:12000
+    originRequest:
+      noTLSVerify: true
+      httpHostHeader: ws.你的域名
+      # 如需 forward_secret 校验，在此注入真实 IP 与共享密钥（按 cloudflared 版本确认语法）：
+      # headers:
+      #   X-Eagler-Secret: <与 eagler_forwarding.secret 一致的值>
+  - service: http_status:404

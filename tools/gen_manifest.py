@@ -44,14 +44,26 @@ def collect():
             rel = os.path.relpath(full, ASSETS).replace(os.sep, "/")
             if rel == "MANIFEST.json":
                 continue
+            # assets/mc/ 为 APK 内置的离线游戏运行时（含 >32MB 引擎/资源包），
+            # 不参与可更新内容包切换；其完整性由 index.html 内置 SHA256 与 build.sh 门禁校验。
+            if rel == "mc" or rel.startswith("mc/"):
+                continue
             if not safe_asset_path(rel):
                 raise SystemExit("不安全资产路径: %r" % rel)
+            # 流式分块哈希：内置离线 MC 运行时含数十 MB 大文件，避免整文件读入内存
+            h = hashlib.sha256()
+            size = 0
             with open(full, "rb") as f:
-                data = f.read()
+                while True:
+                    chunk = f.read(65536)
+                    if not chunk:
+                        break
+                    h.update(chunk)
+                    size += len(chunk)
             out.append({
                 "p": rel,
-                "sha256": hashlib.sha256(data).hexdigest(),
-                "size": len(data),
+                "sha256": h.hexdigest(),
+                "size": size,
             })
     return out
 

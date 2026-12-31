@@ -1,0 +1,54 @@
+星穹旅驿 · 乱世生存 自研 —— 网页客户端部署包（Minecraft 1.21.11 / 协议 774）
+======================================================================
+
+一、目录结构（解压后即为网站根目录）
+  index.html                  双引擎启动页（中文 UI，自动指纹校验）
+  game.epw                    WASM-GC 高性能引擎（需 JSPI，全中文）
+  js-runtime/classes.js       JavaScript 引擎（不依赖 JSPI，兼容旧浏览器）
+  js-runtime/assets.epk       游戏资源包
+  js-runtime/lang/en_us.json  中文扩展词条包
+  mods/manifest.json          Mod 清单
+  mods/example_notice/        StarRealm Mod API v1 示例模组「星穹公告牌」
+  touch/controls.css          手机端触控层样式
+  touch/controls.js           手机端触控输入映射（双引擎通用）
+  fabric/fflate.min.js        浏览器端 ZIP 解析库
+  fabric/scanner.js           Fabric 模组静态扫描与 A/B/C/D 分级
+  fabric/fabric2sr.js         Fabric → StarRealm v2 迁移骨架生成器
+  fabric/engine.js            Fabric 兼容引擎启动器（需额外部署运行时）
+  fabric/部署说明-兼容引擎.md  兼容引擎运行时部署与许可说明
+  wss/                        WSS 反代配置模板（Caddy / Nginx / Cloudflare Tunnel）
+  部署说明.txt                本文件
+
+二、部署步骤
+  1. 将本目录全部文件上传到任意静态网站托管（Nginx / Caddy / 对象存储 / 静态空间），
+     确保以 HTTPS 访问（WebAssembly、Shader、localStorage 均要求安全上下文）。
+  2. 配置 MIME：.js 为 text/javascript，.json 为 application/json，
+     .epw / .epk 为 application/octet-stream；开启 Brotli/Gzip 可显著加速首次加载。
+  3. 在启动页「服务器列表」填入 wss:// 入口地址（对应代理端 WSS 反代）。
+     默认占位 wss://ws.你的域名 需替换；wss/ 目录提供三种反代模板。
+  4. 代理端（Velocity 前置）需安装 EaglerXServer 桥接 + starrealm-webgate 插件，
+     监听 12000 端口，详见项目 docs/PANEL-DEPLOY.md 与 deploy/install-bridge.sh。
+  5. 浏览器打开站点即可：支持 JSPI 自动走 WASM 引擎，不支持自动降级到 JS 引擎；
+     也可在 URL 加 ?engine=wasm 或 ?engine=js 手动指定。
+
+三、性能与兼容
+  - 启动页自动检测 JSPI / WASM-GC / WebGL2，自动选引擎与画质档位。
+  - 低配/旧设备可在启动页选择「低配优先」，注入 forceWebGL1、devicePixelRatio=1、
+    singleThreadMode 等参数；也可使用 ?perf=low 或 ?compact=1。
+  - JS 引擎游戏内文本仍为英文（受 TeaVM 构建限制），WASM 引擎为全中文。
+  - 电脑端与手机端自适应：手机自动启用触控层（虚拟摇杆、视角拖拽、动作按钮、
+    快捷栏），支持透明度与大小调节；右上角可随时收起或显示触控。
+
+四、Mod 开发与 Fabric 兼容
+  - 自有格式：StarRealm Mod API v1 / v2（向后兼容），在 mods/ 下新增目录，
+    编写 mod.json 或 starrealm.mod.json 与 index.js，并在 mods/manifest.json 注册。
+  - Fabric 兼容：启动页「Fabric 模组兼容」区可拖入 .jar 做本地静态扫描，输出
+    A/B/C/D 中文分级报告。A 级可下载标准资源包 ZIP，在游戏内「选项 → 资源包」导入；
+    B 级可生成 v2 迁移骨架；C 级需服务端配套；D 级给出不支持原因。
+  - 直接加载未修改 Fabric .jar 的字节码兼容引擎为可选通道，需额外部署
+    fabric-runtime/ 资源（见 fabric/部署说明-兼容引擎.md）并取得 CheerpJ 商业许可。
+  - 完整接口见 docs/MOD-API.md 与 docs/MOD-API-v2.md。
+
+五、完整性校验
+  game.epw / classes.js / assets.epk / en_us.json 的 SHA256 已写死在 index.html，
+  任何文件被替换都会阻止启动，请保持原样部署。

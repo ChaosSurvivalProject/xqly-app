@@ -1,0 +1,10 @@
+{
+  "id": "example_notice",
+  "name": "星穹公告牌",
+  "version": "1.0.0",
+  "description": "在启动页显示服务器公告与快捷提示，演示模组开放接口的标准写法",
+  "author": "星穹旅驿项目组",
+  "apiVersion": 1,
+  "permissions": ["ui.banner", "ui.panel", "config"],
+  "entry": "index.js"
+}

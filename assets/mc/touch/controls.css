@@ -1,0 +1,142 @@
+/* 星穹旅驿 · 自研触控输入层样式（双引擎通用，全中文界面） */
+#sr_touch {
+  --sr-opacity: 0.75;
+  --sr-base-scale: 1;
+  --sr-scale: var(--sr-base-scale);
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  pointer-events: none;
+  opacity: var(--sr-opacity);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: none;
+  font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", system-ui, sans-serif;
+}
+#sr_touch.sr-hidden { display: none; }
+
+#sr_touch .sr-look {
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 56%;
+  height: 100%;
+  pointer-events: auto;
+  touch-action: none;
+}
+
+#sr_touch .sr-pad {
+  position: absolute;
+  left: calc(18px + env(safe-area-inset-left));
+  bottom: calc(92px + env(safe-area-inset-bottom));
+  width: calc(132px * var(--sr-scale));
+  height: calc(132px * var(--sr-scale));
+  border-radius: 50%;
+  background: rgba(15, 24, 46, 0.45);
+  border: 2px solid rgba(232, 238, 252, 0.35);
+  pointer-events: auto;
+  touch-action: none;
+  box-sizing: border-box;
+}
+#sr_touch .sr-knob {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(54px * var(--sr-scale));
+  height: calc(54px * var(--sr-scale));
+  margin-left: calc(-27px * var(--sr-scale));
+  margin-top: calc(-27px * var(--sr-scale));
+  border-radius: 50%;
+  background: rgba(110, 168, 255, 0.65);
+  border: 2px solid rgba(255, 255, 255, 0.8);
+  pointer-events: none;
+  transition: transform .06s linear;
+}
+#sr_touch .sr-pad.active { border-color: rgba(255, 212, 121, 0.8); }
+
+#sr_touch .sr-btn {
+  position: absolute;
+  width: calc(48px * var(--sr-scale));
+  height: calc(48px * var(--sr-scale));
+  border-radius: 50%;
+  background: rgba(15, 24, 46, 0.52);
+  border: 2px solid rgba(232, 238, 252, 0.38);
+  color: #fff;
+  font-size: calc(13px * var(--sr-scale));
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  line-height: 1.15;
+  pointer-events: auto;
+  touch-action: none;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+  box-sizing: border-box;
+}
+#sr_touch .sr-btn.active { background: rgba(110, 168, 255, 0.75); border-color: #ffd479; }
+
+#sr_touch .sr-hotbar {
+  position: absolute;
+  left: 50%;
+  bottom: calc(8px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  display: flex;
+  gap: calc(3px * var(--sr-scale));
+  pointer-events: auto;
+  touch-action: none;
+}
+#sr_touch .sr-slot {
+  width: calc(32px * var(--sr-scale));
+  height: calc(32px * var(--sr-scale));
+  border-radius: 6px;
+  background: rgba(15, 24, 46, 0.5);
+  border: 1px solid rgba(232, 238, 252, 0.35);
+  color: #fff;
+  font-size: calc(11px * var(--sr-scale));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: auto;
+  touch-action: none;
+  box-sizing: border-box;
+}
+#sr_touch .sr-slot.active { border-color: #ffd479; background: rgba(110, 168, 255, 0.7); }
+
+#sr_touch_bar.sr-toolbar {
+  position: fixed;
+  right: calc(8px + env(safe-area-inset-right));
+  top: calc(8px + env(safe-area-inset-top));
+  z-index: 21;
+  display: flex;
+  gap: 6px;
+  pointer-events: auto;
+  opacity: var(--sr-opacity, 0.75);
+}
+#sr_touch_bar .sr-tool {
+  min-height: 30px;
+  padding: 0 10px;
+  border-radius: 8px;
+  background: rgba(15, 24, 46, 0.62);
+  border: 1px solid rgba(232, 238, 252, 0.38);
+  color: #e8eefc;
+  font-size: 12px;
+  pointer-events: auto;
+  touch-action: manipulation;
+}
+
+@media (max-width: 720px) and (orientation: portrait) {
+  #sr_touch { --sr-scale: calc(var(--sr-base-scale, 1) * 0.85); }
+  #sr_touch .sr-pad { bottom: calc(160px + env(safe-area-inset-bottom)); }
+  #sr_touch .sr-hotbar {
+    top: calc(46px + env(safe-area-inset-top));
+    bottom: auto;
+    gap: 2px;
+  }
+  #sr_touch .sr-slot {
+    width: calc(26px * var(--sr-scale));
+    height: calc(26px * var(--sr-scale));
+    font-size: calc(10px * var(--sr-scale));
+  }
+}

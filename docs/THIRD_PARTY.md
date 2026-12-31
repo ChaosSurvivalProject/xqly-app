@@ -75,7 +75,7 @@
 - **锁定**：Dart SDK 2.17.0、Android build-tools 35.0.0、android-35、JDK 17、Node 22 全部在 CI 中显式锁定，不批量升级。
 - **离线**：`shared/` 零依赖，`dart pub get --offline` 可构建；Android 构建链零 Gradle、零网络。
 - **无动态下发**：运行时不下载代码、不加载远程脚本、不执行页面注入的 JS 接口之外的能力。
-- **供应链校验**：随包 `assets/MANIFEST.json` 记录 228 个文件的 SHA-256 与体积；更新链固定发布者、资产名、下载主机白名单、整包 SHA-256 与 APK 签名证书钉扎；Release 资产另附 `SHA256SUMS.txt` 与 SPDX 软件物料清单。
+- **供应链校验**：随包 `assets/MANIFEST.json` 记录 241 个可更新文件的 SHA-256 与体积（内置 MC 运行时包由 `tools/check_mc_bundle.py` 单独校验）；更新链固定发布者、资产名、下载主机白名单、整包 SHA-256 与 APK 签名证书钉扎；Release 资产另附 `SHA256SUMS.txt` 与 SPDX 软件物料清单。
 
 机器可读的软件物料清单见 [SBOM.md](dual-platform/SBOM.md)，生成器为 `tools/gen_release_assets.py`（SPDX 2.3）。
 
@@ -89,4 +89,13 @@ v2.3.0 的 AI 工作台是 `dphmoblie/deepseek-harness-android` 的**零依赖�
 
 ## 液态折射光学内核的参考边界
 
-v2.6.0 的折射镜片（`core/RefractionOptics`、`GlassLens`）**借鉴了** `yinzige/liquid-glass`（0BSD 许可）的液态玻璃光学**设计思想**——胶囊深度场、单调光线弯曲、RGB 色散、轨道高光、日夜双调光、盒式模糊等视觉参数与数学思路。本项目**未复制、链接、内置或分发**其任何源码、AAR 或二进制；`RefractionOptics` 为独立重写的纯 Java 实现，运行时零第三方依赖。0BSD 许可允许自由使用、修改与再发布且不强制署名，此处主动记录参考来源以保持供应链透明。
+v2.6.0 的折射镜片（`core/RefractionOptics`、`RefractionLens`）**借鉴了** `yinzige/liquid-glass`（0BSD 许可）的液态玻璃光学**设计思想**——胶囊深度场、单调光线弯曲、RGB 色散、轨道高光、日夜双调光、盒式模糊等视觉参数与数学思路。本项目**未复制、链接、内置或分发**其任何源码、AAR 或二进制；`RefractionOptics` 为独立重写的纯 Java 实现，运行时零第三方依赖。0BSD 许可允许自由使用、修改与再发布且不强制署名，此处主动记录参考来源以保持供应链透明。
+
+## 内置网页版 Minecraft 客户端的来源与授权边界
+
+自 v2.7.0 起，`assets/mc/` 内置了用户从微云提供并选定分发的 `starrealm-web-client-1.21.11-fabric-site.zip`（115,450,050 字节，SHA-256 `87616cbeb7c1af428b493fe70e3461d58318c7c143a6ada94c01bc7de4c13dc2`），属于 Eaglercraft / StarRealm 1.21.11 网页客户端衍生包，包含 `game.epw`、`js-runtime/assets.epk`、`js-runtime/classes.js`、`js-runtime/lang/en_us.json`、`touch/controls.js|css` 与模组示例。
+
+- 本项目自研部分仅为：`McLocalSite` 虚拟来源路由、`McActivity` 本地供流与手机触控适配、`assets/mc/index.html` 启动页/校验/设置面板，以及构建与完整性门禁；**未修改上游游戏内核的二进制或资源内容**。
+- **Minecraft 名称、美术、音乐与游戏内容归 Mojang Studios / Microsoft 所有**，Eaglercraft 等网页客户端有各自的开源许可与商标使用限制；本项目不主张任何 MC 相关权利，也不构成对其授权状态的背书，分发与使用前请自行确认上游许可及再分发授权。
+- `assets/mc/部署说明.txt`、`wss/` 中的服务器配置为上游附带模板，默认地址含占位符并在启动页被过滤；客户端不连接外部服务器、不内置任何账号或凭据。
+- 四大运行时文件的 SHA-256 固化在 `assets/mc/index.html` 并由 `tools/check_mc_bundle.py` 在构建期复核，用于保证随包内容与已审查来源一致。

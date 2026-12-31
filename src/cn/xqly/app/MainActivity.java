@@ -81,8 +81,8 @@ public class MainActivity extends Activity implements WebBridge.Host {
     private static final int DAWN = 0xFFFFCE86;
     private static final int DUSK = 0xFFA87CFF;
 
-    public static final String VERSION_NAME = "2.6.0";
-    public static final int VERSION_CODE = 13;
+    public static final String VERSION_NAME = "2.7.0";
+    public static final int VERSION_CODE = 14;
 
     private FrameLayout root;
     private WebView web, archiveWeb, gameWeb, devPortalWeb, workbenchWeb, accountWeb;
@@ -133,6 +133,8 @@ public class MainActivity extends Activity implements WebBridge.Host {
     private int dockSide = 0;
     private UserPrefs userPrefs, cachePrefs;
     private long lastBack = 0L;
+    /** 从底栏启动离线 MC 前的选中项，返回后恢复高亮。 */
+    private int mcReturnIndex = 0;
     private List<String> apiSnapshots = new ArrayList<>();
     private DesignTokens.Theme theme = DesignTokens.Theme.DARK;
     private DesignTokens.Mode displayMode = DesignTokens.Mode.GLASS;
@@ -1216,6 +1218,15 @@ public class MainActivity extends Activity implements WebBridge.Host {
         if ("__DEV_PORTAL__".equals(path)) { openDevPortal(); return; }
         if ("__WORKBENCH__".equals(path)) { openWorkbench(); return; }
         if ("__ACCOUNT__".equals(path)) { openAccount(); return; }
+        if ("__MC__".equals(path)) {
+            mcReturnIndex = index;
+            Intent mc = new Intent(this, McActivity.class);
+            mc.putExtra(McActivity.EXTRA_ENGINE, "auto");
+            mc.putExtra(McActivity.EXTRA_PERF, "auto");
+            mc.putExtra(McActivity.EXTRA_COMPACT, true);
+            startActivity(mc);
+            return;
+        }
         currentPath = path; syncTitle();
         navigate(BASE + path);
     }
@@ -1661,6 +1672,7 @@ public class MainActivity extends Activity implements WebBridge.Host {
 
     @Override protected void onResume() {
         super.onResume();
+        if (dock != null && dock.getActive() == GlassDock.indexOf("__MC__")) dock.setActive(mcReturnIndex);
         applyThemeAndMode();
         // resumeTimers()/pauseTimers() 是全局开关，调用一次即可；旧实现把隐藏/空白的
         // WebView 也逐个唤醒，白白增加跨进程调用与后台 JS 执行。

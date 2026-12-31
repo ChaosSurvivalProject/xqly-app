@@ -26,6 +26,7 @@ public final class CoreTestSuite {
         designTests(h);
         glassTierTests(h);
         refractionTests(h);
+        mcLocalSiteTests(h);
         flagTests(h);
         gameTests(h);
         searchTests(h);
@@ -673,6 +674,64 @@ public final class CoreTestSuite {
             RefractionOptics.Field lo = new RefractionOptics.Field(100, 50, 1f);
             RefractionOptics.Field hi = new RefractionOptics.Field(100, 50, 2f);
             isTrue(hi.width > lo.width && hi.height > lo.height, "scale grows field");
+        });
+    }
+
+    // ---------------------------------------------------------------- 离线 MC 本地站点
+    private static void mcLocalSiteTests(TestHarness h) {
+        h.group("McLocalSite 离线 Minecraft 本地安全路由");
+        h.test("入口与默认文档", () -> {
+            eq(McLocalSite.ENTRY, "https://mc.local/mc/index.html", "entry");
+            eq(McLocalSite.assetPath(McLocalSite.ENTRY), "mc/index.html", "entry path");
+            eq(McLocalSite.assetPath("https://mc.local/mc/"), "mc/index.html", "dir -> index");
+            eq(McLocalSite.assetPath("https://mc.local/mc"), "mc/index.html", "root -> index");
+        });
+        h.test("子目录资源与查询串", () -> {
+            eq(McLocalSite.assetPath("https://mc.local/mc/game.epw"), "mc/game.epw", "epw");
+            eq(McLocalSite.assetPath("https://mc.local/mc/js-runtime/classes.js?v=abc123"),
+                    "mc/js-runtime/classes.js", "query ignored");
+            eq(McLocalSite.assetPath("https://mc.local/mc/touch/controls.css#top"),
+                    "mc/touch/controls.css", "fragment ignored");
+            eq(McLocalSite.assetPath("https://mc.local/mc/fabric/"), "mc/fabric/index.html", "subdir index");
+        });
+        h.test("默认拒绝：协议 / 主机 / 端口 / 用户信息", () -> {
+            String[] bad = {
+                    null, "", "file:///android_asset/mc/index.html", "http://mc.local/mc/index.html",
+                    "javascript:alert(1)", "https://mc.local.evil.com/mc/index.html",
+                    "https://evil-mc.local/mc/index.html", "https://mc.local:443/mc/index.html",
+                    "https://user@mc.local/mc/index.html", "https://mc.local/mc/index.html".replace("https", "ftp"),
+                    "https://mc.local/", "https://mc.local/other/index.html",
+                    "https://mc.local/mc/../secret.txt", "https://mc.local/mc/%2e%2e/secret.txt",
+                    "https://mc.local/mc\\..\\secret.txt", "https://mc.local/mc/a%5cb.js",
+                    "https://mc.local/mc/" + new String(new char[3000]).replace('\0', 'a')
+            };
+            for (String u : bad) isTrue(McLocalSite.assetPath(u) == null, "reject " + u);
+        });
+        h.test("MIME 与字符集严格映射", () -> {
+            eq(McLocalSite.mimeFor("mc/index.html"), "text/html", "html");
+            eq(McLocalSite.mimeFor("mc/js-runtime/classes.js"), "text/javascript", "js");
+            eq(McLocalSite.mimeFor("mc/touch/controls.css"), "text/css", "css");
+            eq(McLocalSite.mimeFor("mc/mods/manifest.json"), "application/json", "json");
+            eq(McLocalSite.mimeFor("mc/game.epw"), "application/octet-stream", "epw");
+            eq(McLocalSite.mimeFor("mc/js-runtime/assets.epk"), "application/octet-stream", "epk");
+            eq(McLocalSite.mimeFor("mc/engine.wasm"), "application/wasm", "wasm");
+            eq(McLocalSite.mimeFor("mc/icon.svg"), "image/svg+xml", "svg");
+            eq(McLocalSite.charsetFor("text/javascript"), "UTF-8", "text charset");
+            eq(McLocalSite.charsetFor("application/json"), "UTF-8", "json charset");
+            isTrue(McLocalSite.charsetFor("application/octet-stream") == null, "binary no charset");
+        });
+        h.test("启动参数白名单与非法回退", () -> {
+            isTrue(McLocalSite.allowedOption("engine", "auto"), "engine auto");
+            isTrue(McLocalSite.allowedOption("engine", "wasm"), "engine wasm");
+            isTrue(McLocalSite.allowedOption("engine", "js"), "engine js");
+            isTrue(McLocalSite.allowedOption("perf", "low"), "perf low");
+            isTrue(McLocalSite.allowedOption("compact", "1"), "compact 1");
+            isFalse(McLocalSite.allowedOption("engine", "javascript:1"), "bad engine");
+            isFalse(McLocalSite.allowedOption("joinServer", "evil"), "no arbitrary option");
+            eq(McLocalSite.entryWith("wasm", "low", true, null),
+                    "https://mc.local/mc/index.html?engine=wasm&perf=low&compact=1", "built entry");
+            eq(McLocalSite.entryWith("evil", null, false, null),
+                    McLocalSite.ENTRY, "invalid -> fallback");
         });
     }
 

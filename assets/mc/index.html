@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0b1020">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230b1020'/%3E%3Cpath d='M32 8L52 44H12z' fill='%23ffd479'/%3E%3C/svg%3E">
+<title>星穹旅驿 · 乱世生存 自研客户端</title>
+<link rel="stylesheet" href="touch/controls.css">
+<script src="fabric/fflate.min.js"></script>
+<script src="fabric/scanner.js"></script>
+<script src="fabric/fabric2sr.js"></script>
+<script src="fabric/engine.js"></script>
+<style>
+  :root { --bg:#0b1020; --panel:#141c33; --panel2:#1b2642; --line:#2c3b63; --text:#e8eefc; --muted:#9aa9cc; --accent:#6ea8ff; --gold:#ffd479; --ok:#6ee7a8; --warn:#ffc46b; --err:#ff7b7b; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; padding:0; min-height:100%; background:var(--bg); color:var(--text); font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",system-ui,sans-serif; }
+  body { background:radial-gradient(1200px 700px at 50% -10%, #1d2c55 0%, #0b1020 65%); }
+  .wrap { max-width:980px; margin:0 auto; padding:28px 18px 40px; }
+  .brand { text-align:center; margin-bottom:22px; }
+  .brand h1 { margin:0; font-size:30px; letter-spacing:2px; color:var(--gold); text-shadow:0 2px 18px rgba(255,212,121,.25); }
+  .brand .sub { margin-top:6px; font-size:12px; letter-spacing:3px; color:var(--muted); }
+  .brand .ver { display:inline-block; margin-top:10px; padding:3px 10px; border:1px solid var(--line); border-radius:999px; font-size:12px; color:var(--accent); background:rgba(110,168,255,.08); }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:16px 18px; margin-bottom:14px; }
+  .card h2 { margin:0 0 12px; font-size:15px; color:var(--gold); display:flex; align-items:center; gap:8px; }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  @media (max-width:720px) { .grid { grid-template-columns:1fr; } .brand h1 { font-size:23px; } }
+  .row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:10px; }
+  .row:last-child { margin-bottom:0; }
+  label { font-size:13px; color:var(--muted); }
+  select,input[type=text] { background:var(--panel2); color:var(--text); border:1px solid var(--line); border-radius:8px; padding:8px 10px; font-size:13px; outline:none; }
+  input[type=text] { flex:1; min-width:150px; }
+  select:focus,input:focus { border-color:var(--accent); }
+  button { background:var(--panel2); color:var(--text); border:1px solid var(--line); border-radius:8px; padding:8px 14px; font-size:13px; cursor:pointer; }
+  button:hover { border-color:var(--accent); }
+  button.primary { background:linear-gradient(135deg,#2b6bd6,#4f8cf5); border-color:#6ea8ff; color:#fff; font-size:16px; font-weight:700; padding:13px 32px; letter-spacing:1px; }
+  button.primary:hover { filter:brightness(1.1); }
+  button.mini { padding:4px 9px; font-size:12px; }
+  .hint { font-size:12px; color:var(--muted); line-height:1.6; }
+  .env { display:flex; flex-wrap:wrap; gap:8px; }
+  .tag { padding:4px 9px; border-radius:6px; background:var(--panel2); border:1px solid var(--line); font-size:12px; color:var(--muted); }
+  .tag.ok { color:var(--ok); border-color:rgba(110,231,168,.35); }
+  .tag.warn { color:var(--warn); border-color:rgba(255,196,107,.35); }
+  #slist { list-style:none; margin:0 0 10px; padding:0; max-height:160px; overflow:auto; }
+  #slist li { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 10px; background:var(--panel2); border:1px solid var(--line); border-radius:8px; margin-bottom:6px; font-size:13px; }
+  #slist li .addr { color:var(--muted); font-size:12px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .mod-item { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 10px; background:var(--panel2); border:1px solid var(--line); border-radius:8px; margin-bottom:6px; font-size:13px; }
+  .mod-item small { display:block; color:var(--muted); font-size:11px; margin-top:2px; }
+  .banner { padding:10px 13px; border-radius:8px; margin-bottom:10px; font-size:13px; line-height:1.5; border:1px solid var(--line); background:var(--panel2); }
+  .banner.info { border-color:rgba(110,168,255,.45); color:#cfe2ff; }
+  .banner.warn { border-color:rgba(255,196,107,.45); color:#ffe2b3; }
+  .banner.success { border-color:rgba(110,231,168,.45); color:#c8ffe2; }
+  .panel-mod { padding:12px 14px; font-size:13px; color:var(--muted); line-height:1.6; }
+  .panel-mod h3 { margin:0 0 6px; color:var(--gold); font-size:14px; }
+  .panel-mod p { margin:4px 0; }
+  .panel-mod code { background:var(--panel2); padding:1px 5px; border-radius:4px; color:var(--accent); }
+  .risk { font-size:12px; color:var(--warn); background:rgba(255,196,107,.07); border:1px solid rgba(255,196,107,.28); border-radius:8px; padding:10px 12px; line-height:1.6; }
+  .launch { text-align:center; margin-top:18px; }
+  .progress { height:8px; background:var(--panel2); border-radius:99px; overflow:hidden; margin:14px 0 8px; border:1px solid var(--line); }
+  .progress > div { height:100%; width:0; background:linear-gradient(90deg,#3b82f6,#ffd479); transition:width .2s; }
+  #status { font-size:13px; color:var(--muted); min-height:20px; }
+  #hash { font-size:11px; color:#6f7f9f; word-break:break-all; margin-top:4px; }
+  #errbox { display:none; margin-top:14px; padding:14px 16px; border:1px solid rgba(255,123,123,.5); background:rgba(255,123,123,.09); border-radius:10px; }
+  #errbox.show { display:block; }
+  #errbox h3 { margin:0 0 6px; color:var(--err); font-size:15px; }
+  #errbox p { margin:0 0 10px; font-size:13px; line-height:1.6; }
+  #setup { position:fixed; inset:0; background:var(--bg); z-index:50; overflow:auto; }
+  #setup.hide { opacity:0; pointer-events:none; transition:opacity .35s; }
+  #game_frame { position:fixed; inset:0; z-index:10; background:#000; }
+  .compact #envcard, .compact #settingcard { display:none; }
+
+  /* 电脑端与手机端响应式适配 */
+  html,body { touch-action:manipulation; overscroll-behavior:none; -webkit-text-size-adjust:100%; }
+  #setup { padding:calc(20px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(36px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left)); }
+  #game_frame { touch-action:none; overscroll-behavior:none; }
+  .topbar { display:flex; justify-content:flex-end; gap:8px; margin-bottom:10px; }
+  .orient-hint { display:none; margin-bottom:12px; padding:10px 14px; border-radius:10px; border:1px solid rgba(255,196,107,.45); background:rgba(255,196,107,.12); color:#ffe2b3; font-size:13px; text-align:center; line-height:1.5; }
+  .keyhelp { display:grid; grid-template-columns:repeat(auto-fit,minmax(195px,1fr)); gap:8px; font-size:12px; color:var(--muted); }
+  .keyhelp div { background:var(--panel2); border:1px solid var(--line); border-radius:8px; padding:8px 10px; line-height:1.6; }
+  .keyhelp b { color:var(--gold); font-weight:600; }
+  .setting-touch { display:none; }
+  .setting-touch.show { display:flex; }
+  input[type=range] { accent-color:var(--accent); flex:1; min-width:110px; }
+  @media (max-width:720px) {
+    .wrap { padding:0; }
+    .card { padding:13px 14px; border-radius:10px; }
+    .brand h1 { font-size:22px; }
+    .brand .sub { letter-spacing:2px; }
+    button, select, input[type=text] { min-height:44px; font-size:14px; }
+    button.mini { min-height:36px; padding:4px 10px; font-size:12px; }
+    button.primary { min-height:52px; width:100%; }
+    .row { gap:10px; }
+    input[type=text] { width:100%; flex:1 1 100%; }
+    .row > select { flex:1 1 100%; }
+    #slist li { padding:10px; }
+    .orient-hint.show { display:block; }
+    .keyhelp { grid-template-columns:1fr 1fr; font-size:11px; }
+    .topbar button { min-height:38px; }
+  }
+  @media (max-width:720px) and (orientation:portrait) {
+    .orient-hint.portrait { display:block; }
+  }
+  /* Fabric 模组兼容区 */
+  .fab-drop { border:1px dashed var(--line); border-radius:10px; padding:14px; text-align:center; background:rgba(110,168,255,.04); cursor:pointer; }
+  .fab-drop.hover { border-color:var(--gold); background:rgba(255,212,121,.08); }
+  .fab-list { margin-top:10px; display:flex; flex-direction:column; gap:8px; }
+  .fab-item { border:1px solid var(--line); border-radius:8px; padding:10px 12px; background:rgba(20,28,51,.7); }
+  .fab-item .head { display:flex; flex-wrap:wrap; align-items:center; gap:8px; font-size:13px; }
+  .fab-item .title { font-weight:700; color:var(--text); }
+  .fab-item .meta { font-size:11px; color:var(--muted); }
+  .fab-level { font-size:11px; padding:2px 8px; border-radius:999px; border:1px solid; }
+  .fab-level.A { color:var(--ok); border-color:var(--ok); background:rgba(110,231,168,.08); }
+  .fab-level.B { color:var(--accent); border-color:var(--accent); background:rgba(110,168,255,.08); }
+  .fab-level.C { color:var(--warn); border-color:var(--warn); background:rgba(255,196,107,.08); }
+  .fab-level.D { color:var(--err); border-color:var(--err); background:rgba(255,123,123,.08); }
+  .fab-item .reason { font-size:12px; color:var(--muted); margin:6px 0 0; line-height:1.6; }
+  .fab-item .suggest { font-size:11px; color:var(--gold); margin:4px 0 0; line-height:1.5; }
+  .fab-item .actions { margin-top:8px; display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+  .fab-item button { min-height:30px; padding:4px 10px; font-size:12px; }
+  .fab-empty { font-size:12px; color:var(--muted); }
+</style>
+</head>
+<body>
+<div id="setup" class="wrap">
+  <div class="topbar">
+    <button id="fullscreen" class="mini" type="button">全屏显示</button>
+  </div>
+  <div id="orient-hint" class="orient-hint portrait">建议使用横屏游玩以获得更宽视野；竖屏时触控按钮会自动缩小避让。</div>
+  <div class="brand">
+    <h1>星穹旅驿 · 乱世生存</h1>
+    <div class="sub">STARREALM · SELF-DEVELOPED CLIENT</div>
+    <div class="ver">Minecraft 1.21.11 · 协议 774 · 自研双引擎客户端</div>
+  </div>
+
+  <div class="card" id="envcard">
+    <h2>运行环境检测</h2>
+    <div class="env" id="envtags"></div>
+    <p class="hint" id="envsummary" style="margin:10px 0 0"></p>
+  </div>
+
+  <div class="card" id="settingcard">
+    <h2>引擎与性能设置</h2>
+    <div class="row">
+      <label for="engine">运行引擎</label>
+      <select id="engine">
+        <option value="auto">自动选择（推荐）</option>
+        <option value="wasm">高性能引擎 WASM-GC（需 JSPI）</option>
+        <option value="js">兼容引擎 JavaScript（旧设备可用）</option>
+      </select>
+    </div>
+    <div class="row">
+      <label for="perf">性能档位</label>
+      <select id="perf">
+        <option value="auto">自动匹配设备</option>
+        <option value="low">省电兼容（低配 / 旧设备）</option>
+        <option value="balanced">流畅均衡（默认）</option>
+        <option value="high">高画质（高性能设备）</option>
+      </select>
+      <label style="margin-left:8px"><input type="checkbox" id="compact"> 精简界面</label>
+    </div>
+    <div class="row setting-touch" id="touch-row">
+      <label for="control">控制方式</label>
+      <select id="control">
+        <option value="auto">自动（触屏设备启用触控）</option>
+        <option value="on">强制启用触控</option>
+        <option value="off">仅键鼠（关闭触控）</option>
+      </select>
+    </div>
+    <div class="row setting-touch" id="touch-opacity-row">
+      <label for="touch-opacity">触控按钮透明度</label>
+      <input type="range" id="touch-opacity" min="0.3" max="1" step="0.05" value="0.75">
+      <span id="touch-opacity-val" class="hint">75%</span>
+    </div>
+    <div class="row setting-touch" id="touch-scale-row">
+      <label for="touch-scale">触控按钮大小</label>
+      <select id="touch-scale">
+        <option value="0.85">小巧</option>
+        <option value="1">标准</option>
+        <option value="1.2">大按钮</option>
+      </select>
+      <span id="touch-mode-state" class="hint"></span>
+    </div>
+    <p class="hint">高性能引擎需要浏览器同时支持 WASM-GC 与 JSPI；不满足时将自动切换为同源 1.21.11 的 JavaScript 引擎，游戏内容与联机协议完全一致，且界面已完整汉化。</p>
+    <p class="hint">触控适配：优先开启引擎原生触屏控制；若当前浏览器未生效，将自动启用自研虚拟摇杆与动作按钮，双引擎通用。</p>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h2>服务器列表</h2>
+      <ul id="slist"></ul>
+      <div class="row">
+        <input type="text" id="sname" placeholder="服务器名称（如：星穹旅驿主服）">
+      </div>
+      <div class="row">
+        <input type="text" id="saddr" placeholder="wss://ws.你的域名">
+        <button id="add">添加</button>
+        <button id="reset" class="mini">清空</button>
+      </div>
+      <p class="hint" style="margin-top:8px">仅接受 <code>wss://</code> 加密地址；占位地址不会传入游戏。</p>
+    </div>
+
+    <div class="card">
+      <h2>模组管理（StarRealm Mod API v1）</h2>
+      <div id="modlist"></div>
+      <p class="hint" style="margin-top:8px">模组在启动页层运行，不修改游戏内核；新增模组请查看 <code>docs/MOD-API.md</code>。</p>
+    </div>
+
+    <div class="card">
+      <h2>Fabric 模组兼容（静态扫描 · 分级运行）</h2>
+      <div id="fab-drop" class="fab-drop">
+        <div style="font-size:14px;font-weight:700">点击选择或拖入 Fabric 模组 <code>.jar</code></div>
+        <div class="hint" style="margin-top:4px">仅在本地浏览器解析元数据，不上传、不执行模组代码；自动判定 A/B/C/D 兼容级别</div>
+        <input type="file" id="fab-file" accept=".jar,.zip" multiple style="display:none">
+      </div>
+      <div id="fab-list" class="fab-list"></div>
+      <div class="actions" style="margin-top:10px">
+        <button id="fab-engine-start" disabled>启动 Fabric 兼容引擎</button>
+        <span id="fab-engine-status" class="hint">正在检测兼容引擎运行时…</span>
+      </div>
+      <p class="hint" style="margin-top:8px">A 资源型可下载标准资源包 ZIP，在游戏内「选项 → 资源包」导入生效；B/C 需 Fabric 兼容引擎（Java 21 字节码模式），C 还需服务端配套；D 级给出中文原因。</p>
+    </div>
+  </div>
+
+  <div class="card" id="keycard">
+    <h2 id="keycard-title">操作说明（电脑端）</h2>
+    <div class="keyhelp" id="keyhelp">
+      <div><b>W A S D</b>：移动　<b>空格</b>：跳跃　<b>Shift</b>：潜行　<b>Ctrl</b>：疾跑</div>
+      <div><b>鼠标左键</b>：破坏/攻击　<b>鼠标右键</b>：放置/使用</div>
+      <div><b>鼠标移动</b>：视角　<b>滚轮 / 1–9</b>：切换快捷栏</div>
+      <div><b>E</b>：背包　<b>T</b>：聊天　<b>Esc</b>：暂停菜单　<b>F11</b>：全屏</div>
+    </div>
+  </div>
+
+  <div id="banners"></div>
+  <div id="panels" class="grid"></div>
+
+  <div class="card risk">
+    <strong>测试版提示：</strong>当前客户端基于 Eaglercraft 1.21.11 u1-beta，仍可能存在兼容性与长时间稳定性问题；请定期备份存档，并仅连接可信服务器。模组请只启用来源可信的扩展。
+  </div>
+
+  <div class="launch">
+    <button id="start" class="primary">启动客户端</button>
+    <div class="progress"><div id="bar"></div></div>
+    <div id="status">准备就绪，点击上方按钮启动</div>
+    <div id="hash"></div>
+  </div>
+
+  <div id="errbox">
+    <h3 id="eh">启动失败</h3>
+    <p id="ep"></p>
+    <button id="retry">重新尝试</button>
+    <button id="force-js">强制使用兼容引擎</button>
+  </div>
+</div>
+
+<div id="game_frame"></div>
+
+<script src="touch/controls.js"></script>
+<script>
+'use strict';
+(async function () {
+  const $ = (id) => document.getElementById(id);
+  const setup = $('setup'), frame = $('game_frame'), statusEl = $('status'), bar = $('bar');
+  const hashEl = $('hash'), errbox = $('errbox');
+
+  const SHA = {
+    epw: '8bef757394f4b2de50aa7680865af313e3ba6809e36273358ce656c0cba6ce70',
+    classes: 'a43ace4f8682b9ced3722b5c4e70d676c323968a404b9ea233e7f693f7dd99ff',
+    epk: 'c9de57fec9adc09801e772e5496c646b207fee7d96f71f61df1ab3577eafdf21',
+    lang: 'e75e8d66c5ae9a048a10f7a2a3dd40fb503611855381d54984e6bf9349af76e7'
+  };
+  const SERVER_KEY = 'starrealm-webgate-servers';
+  const DEFAULT_SERVERS = [{ name: '星穹旅驿 · 乱世生存', addr: 'wss://ws.你的域名', hideAddr: false }];
+  const OPT_WHITELIST = new Set([
+    'devicePixelRatio', 'ramdiskMode', 'singleThreadMode', 'forceWebGL1',
+    'allowExperimentalWebGL1', 'useJOrbisAudioDecoder', 'useXHRFetch',
+    'joinServer', 'localStorageNamespace', 'finishOnSwap', 'checkGLErrors',
+    'checkShaderGLErrors', 'allowVoiceClient', 'lang', 'localesURI',
+    'touchscreen', 'touchControlOpacity', 'simulationDistance'
+  ]);
+
+  const LS = {
+    get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  };
+  const settings = Object.assign(
+    { engine: 'auto', perf: 'auto', compact: false, control: 'auto', touchOpacity: 0.75, touchScale: 1, mods: {} },
+    LS.get('starrealm.dual.settings', {})
+  );
+  const modOptsPatch = {};
+
+  function showErr(title, msg) {
+    $('eh').textContent = title; $('ep').textContent = msg;
+    errbox.classList.add('show');
+    statusEl.textContent = '启动未完成';
+  }
+  function addBanner(o) {
+    if (!o || !o.text) return;
+    const d = document.createElement('div');
+    d.className = 'banner ' + (['info', 'warn', 'success'].includes(o.level) ? o.level : 'info');
+    d.textContent = o.text;
+    $('banners').appendChild(d);
+  }
+  function addPanel(o) {
+    if (!o || !o.title) return;
+    const d = document.createElement('div');
+    d.className = 'card panel-mod';
+    const h = document.createElement('h3'); h.textContent = o.title;
+    const b = document.createElement('div'); b.innerHTML = String(o.bodyHtml || '');
+    d.appendChild(h); d.appendChild(b);
+    $('panels').appendChild(d);
+  }
+
+  // ---------- 设备能力检测 ----------
+  const env = (() => {
+    const canvas = document.createElement('canvas');
+    let webgl2 = false, webgl1 = false;
+    try { webgl2 = !!canvas.getContext('webgl2'); } catch (e) {}
+    try { webgl1 = !!canvas.getContext('webgl'); } catch (e) {}
+    let wasmGC = false;
+    try {
+      // (module (type (struct))) —— 最小 WASM-GC 类型段
+      wasmGC = WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,0,0,1,3,1,0x5f,0]));
+    } catch (e) {}
+    const jspi = typeof WebAssembly.Suspending === 'function';
+    const cores = navigator.hardwareConcurrency || 2;
+    const memory = navigator.deviceMemory || 0;
+    const mobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+    const touch = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
+    const dpr = window.devicePixelRatio || 1;
+    const low = cores <= 2 || (memory > 0 && memory <= 2) || mobile || !webgl2;
+    const high = cores >= 8 && (!memory || memory >= 8) && webgl2 && !mobile;
+    return { webgl2, webgl1, wasmGC, jspi, cores, memory, mobile, touch, dpr, low, high,
+      wasmReady: wasmGC && jspi && webgl2 };
+  })();
+
+  // 手机纯触屏音频解锁：游戏内核等待一次 keydown 才初始化 AudioContext，
+  // 纯触屏设备没有物理键盘会卡在 "press any key to enable sound"。
+  // 在真实触摸手势（已获得用户激活）的捕获阶段同步派发等价按键，仅生效一次。
+  if (env.touch || env.mobile) {
+    let audioUnlocked = false;
+    const unlockAudioByTouch = (ev) => {
+      if (audioUnlocked) return;
+      if (ev.target && ev.target.closest && ev.target.closest('#setup')) return;
+      audioUnlocked = true;
+      const key = new KeyboardEvent('keydown', {
+        key: 'Enter', code: 'Enter', keyCode: 13, which: 13,
+        bubbles: true, cancelable: true, view: window
+      });
+      window.dispatchEvent(key);
+      document.dispatchEvent(key);
+      const cv = document.querySelector('#game_frame canvas');
+      if (cv) cv.dispatchEvent(key);
+      window.removeEventListener('pointerdown', unlockAudioByTouch, true);
+      window.removeEventListener('touchstart', unlockAudioByTouch, true);
+    };
+    window.addEventListener('pointerdown', unlockAudioByTouch, true);
+    window.addEventListener('touchstart', unlockAudioByTouch, true);
+  }
+
+  (function renderEnv() {
+    const tags = [
+      ['JSPI', env.jspi, env.jspi ? '已支持' : '未支持'],
+      ['WASM-GC', env.wasmGC, env.wasmGC ? '已支持' : '未支持'],
+      ['WebGL2', env.webgl2, env.webgl2 ? '已支持' : '仅 WebGL1'],
+      ['CPU 核心', true, env.cores + ' 核'],
+      ['设备内存', true, env.memory ? env.memory + ' GB' : '未公开'],
+      ['设备类型', true, env.mobile ? '移动设备' : '桌面设备'],
+      ['触控支持', env.touch, env.touch ? '已支持' : '仅键鼠']
+    ];
+    $('envtags').innerHTML = '';
+    for (const [name, ok, val] of tags) {
+      const s = document.createElement('span');
+      s.className = 'tag ' + (ok ? 'ok' : 'warn');
+      s.textContent = name + '：' + val;
+      $('envtags').appendChild(s);
+    }
+    $('envsummary').textContent = env.wasmReady
+      ? '检测结论：支持高性能引擎（WASM-GC + JSPI），也可随时切换为兼容引擎。'
+      : '检测结论：当前环境不满足 JSPI 或 WASM-GC 要求，已自动准备同源 JavaScript 兼容引擎。';
+  })();
+
+  function resolveEngine() {
+    const q = new URLSearchParams(location.search).get('engine');
+    if (q === 'wasm' || q === 'js' || q === 'auto') return q;
+    return settings.engine || 'auto';
+  }
+  function chooseEngine(pref) {
+    if (pref === 'js') return 'js';
+    if (pref === 'wasm') return env.wasmReady ? 'wasm' : 'js';
+    return env.wasmReady ? 'wasm' : 'js';
+  }
+  function perfLevel() {
+    const qPerf = new URLSearchParams(location.search).get('perf');
+    if (qPerf === 'low' || qPerf === 'balanced' || qPerf === 'high') return qPerf;
+    if (settings.perf && settings.perf !== 'auto') return settings.perf;
+    if (env.low) return 'low';
+    if (env.high) return 'high';
+    return 'balanced';
+  }
+  function touchEnabled() {
+    if (settings.control === 'on') return true;
+    if (settings.control === 'off') return false;
+    return env.touch || env.mobile;
+  }
+  function buildOpts(engine) {
+    const tier = perfLevel();
+    const servers = loadServers().filter(s => !String(s.addr || '').includes('你的域名'));
+    const opts = {
+      demoMode: false,
+      container: 'game_frame',
+      assetsURI: fabricAssetsURI(engine === 'wasm' ? 'assets.epw' : 'js-runtime/assets.epk'),
+      localesURI: 'js-runtime/lang/',
+      lang: 'en_US',
+      worldsDB: 'worlds',
+      servers,
+      serverList: servers,
+      relays: [],
+      serverListTitle: '星穹旅驿 · 乱世生存',
+      ramdiskMode: true,
+      checkGLErrors: false,
+      checkShaderGLErrors: false,
+      touchscreen: touchEnabled(),
+      touchControlOpacity: Number(settings.touchOpacity) || 0.75
+    };
+    if (tier === 'low') {
+      // 内核模拟距离合法区间 [5:17]，低配取下限省电且避免保存选项越界报错
+      opts.simulationDistance = 5;
+      opts.devicePixelRatio = 1;
+      opts.forceWebGL1 = !env.webgl2;
+      opts.allowExperimentalWebGL1 = true;
+      opts.singleThreadMode = true;
+      opts.useJOrbisAudioDecoder = true;
+      opts.useXHRFetch = true;
+    } else if (tier === 'high') {
+      opts.devicePixelRatio = Math.min(env.dpr, 2);
+      opts.finishOnSwap = true;
+    } else {
+      opts.devicePixelRatio = Math.min(env.dpr, 1.5);
+    }
+    return opts;
+  }
+
+  // ---------- 服务器列表 ----------
+  function loadServers() {
+    const v = LS.get(SERVER_KEY, null);
+    if (Array.isArray(v)) return v;
+    const old = LS.get('luanji-1.21.11-servers', null);
+    return Array.isArray(old) ? old : DEFAULT_SERVERS.slice();
+  }
+  function saveServers(arr) { LS.set(SERVER_KEY, arr); renderServers(); }
+  function renderServers() {
+    const list = $('slist'); list.innerHTML = '';
+    const arr = loadServers();
+    if (!arr.length) {
+      const li = document.createElement('li');
+      li.innerHTML = '<span class="addr">尚未添加服务器 · 请填写 wss:// 地址</span>';
+      list.appendChild(li);
+      return;
+    }
+    arr.forEach((s, i) => {
+      const li = document.createElement('li');
+      const left = document.createElement('span');
+      left.textContent = s.name + ' — ';
+      const addr = document.createElement('span'); addr.className = 'addr'; addr.textContent = s.addr;
+      left.appendChild(addr);
+      const del = document.createElement('button'); del.className = 'mini'; del.textContent = '删除';
+      del.onclick = () => saveServers(loadServers().filter((_, j) => j !== i));
+      li.appendChild(left); li.appendChild(del); list.appendChild(li);
+    });
+  }
+  $('add').onclick = () => {
+    const addr = $('saddr').value.trim();
+    const name = $('sname').value.trim() || '星穹旅驿 · 乱世生存';
+    if (!/^wss:\/\/.+/i.test(addr)) { showErr('地址格式不正确', '必须使用 wss:// 开头的加密 WebSocket 地址（明文 ws:// 会被浏览器或代理拒绝）。'); return; }
+    errbox.classList.remove('show');
+    const arr = loadServers();
+    if (arr.some(s => s.addr === addr)) return;
+    arr.push({ name, addr, hideAddr: false });
+    saveServers(arr);
+    $('saddr').value = ''; $('sname').value = '';
+  };
+  $('reset').onclick = () => { if (confirm('确定清空已保存的服务器列表？')) saveServers([]); };
+
+  // ---------- Fabric 模组兼容（静态扫描 + 资源级复用） ----------
+  const fabState = [];
+  function fabricAssetsURI(main) {
+    // 引擎 assetsURI 附加项仅接受 EPK v2 容器，标准 ZIP 资源包需由玩家在游戏内
+    // 「资源包」菜单导入，避免破坏引擎初始化。
+    return main;
+  }
+  window.StarRealmFabricAssets = fabricAssetsURI;
+  function fabDB() {
+    return new Promise((resolve, reject) => {
+      if (!window.indexedDB) return reject(new Error('浏览器不支持本地存储'));
+      const req = indexedDB.open('starrealm.fabric', 1);
+      req.onupgradeneeded = () => { const d = req.result; if (!d.objectStoreNames.contains('packs')) d.createObjectStore('packs', { keyPath: 'key' }); };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+  async function fabPut(item) {
+    try { const d = await fabDB(); await new Promise((res, rej) => { const t = d.transaction('packs', 'readwrite'); t.objectStore('packs').put(item); t.oncomplete = res; t.onerror = () => rej(t.error); }); } catch (e) { console.warn('[星穹Fabric] 本地存储失败：', e); }
+  }
+  async function fabDel(key) {
+    try { const d = await fabDB(); await new Promise((res, rej) => { const t = d.transaction('packs', 'readwrite'); t.objectStore('packs').delete(key); t.oncomplete = res; t.onerror = () => rej(t.error); }); } catch (e) { console.warn('[星穹Fabric] 删除失败：', e); }
+  }
+  async function fabLoad() {
+    let rows = [];
+    try { const d = await fabDB(); rows = await new Promise((res, rej) => { const t = d.transaction('packs', 'readonly'); const q = t.objectStore('packs').getAll(); q.onsuccess = () => res(q.result || []); q.onerror = () => rej(q.error); }); }
+    catch (e) { console.warn('[星穹Fabric] 读取失败：', e); }
+    for (const r of rows) {
+      fabState.push({ key: r.key, report: r.report, enabled: !!r.enabled, packBlob: r.packBlob || null, packUrl: r.packBlob ? URL.createObjectURL(r.packBlob) : null, jarBlob: r.jarBlob || null });
+    }
+    renderFab();
+  }
+  function renderFab() {
+    const box = $('fab-list');
+    box.textContent = '';
+    if (!fabState.length) {
+      const p = document.createElement('div'); p.className = 'fab-empty'; p.textContent = '尚未添加 Fabric 模组。'; box.appendChild(p); return;
+    }
+    for (const item of fabState) {
+      const r = item.report;
+      const el = document.createElement('div'); el.className = 'fab-item';
+      const head = document.createElement('div'); head.className = 'head';
+      const title = document.createElement('span'); title.className = 'title'; title.textContent = r.name || r.file;
+      const tag = document.createElement('span'); tag.className = 'fab-level ' + r.level; tag.textContent = r.level + ' 级';
+      const meta = document.createElement('span'); meta.className = 'meta';
+      meta.textContent = [r.id, r.version, r.authors].filter(Boolean).join(' · ');
+      head.append(title, tag, meta); el.appendChild(head);
+      const reason = document.createElement('p'); reason.className = 'reason'; reason.textContent = r.reasons.join(' '); el.appendChild(reason);
+      if (r.suggestions.length) {
+        const sug = document.createElement('p'); sug.className = 'suggest'; sug.textContent = '建议：' + r.suggestions.join(' '); el.appendChild(sug);
+      }
+      const actions = document.createElement('div'); actions.className = 'actions';
+      if (r.level === 'A' && item.packBlob) {
+        const dl = document.createElement('button'); dl.textContent = '下载资源包 ZIP'; dl.className = 'mini';
+        dl.onclick = () => {
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(item.packBlob);
+          a.download = (r.id || 'fabric') + '-resources.zip';
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+        };
+        actions.appendChild(dl);
+      }
+      if (r.level === 'B' && window.StarRealmFabric2SR) {
+        const gen = document.createElement('button'); gen.textContent = '生成 v2 迁移骨架'; gen.className = 'mini';
+        gen.onclick = () => {
+          try {
+            const out = window.StarRealmFabric2SR.generate(r);
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(out.blob);
+            a.download = (r.id || 'fabric') + '-starrealm-v2-skeleton.zip';
+            a.click();
+            setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+          } catch (e) { showErr('生成迁移骨架失败', e.message); }
+        };
+        actions.appendChild(gen);
+      }
+      const del = document.createElement('button'); del.textContent = '移除'; del.className = 'mini';
+      del.onclick = () => { if (item.packUrl) URL.revokeObjectURL(item.packUrl); const i = fabState.indexOf(item); if (i >= 0) fabState.splice(i, 1); fabDel(item.key); renderFab(); };
+      actions.appendChild(del); el.appendChild(actions);
+      box.appendChild(el);
+    }
+  }
+  async function fabHandleFiles(files) {
+    const SC = window.StarRealmFabricScanner;
+    if (!SC || !window.fflate) { showErr('Fabric 扫描组件未加载', '请确认 fabric/fflate.min.js 与 fabric/scanner.js 完整部署。'); return; }
+    for (const f of files) {
+      try {
+        const buf = await f.arrayBuffer();
+        const report = SC.analyze(buf, f.name);
+        const key = f.name + '::' + (report.id || 'unknown') + '@' + (report.version || '0');
+        const pack = report.level === 'A' ? SC.extractResourceZip(buf) : null;
+        const jarBlob = (report.level === 'B' || report.level === 'C') ? new Blob([buf], { type: 'application/java-archive' }) : null;
+        const idx = fabState.findIndex(x => x.key === key);
+        if (idx >= 0) { fabState.splice(idx, 1); }
+        fabState.push({ key, report, enabled: report.level === 'A', packBlob: pack ? pack.blob : null, packUrl: pack ? pack.blobUrl : null, jarBlob });
+        await fabPut({ key, report, enabled: report.level === 'A', packBlob: pack ? pack.blob : null, jarBlob });
+      } catch (e) {
+        showErr('Fabric 模组解析失败', f.name + '：' + e.message);
+      }
+    }
+    renderFab();
+  }
+  (function initFabUI() {
+    const drop = $('fab-drop'), input = $('fab-file');
+    drop.addEventListener('click', () => input.click());
+    input.addEventListener('change', () => { fabHandleFiles(Array.from(input.files || [])); input.value = ''; });
+    ['dragenter', 'dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('hover'); }));
+    ['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('hover'); }));
+    drop.addEventListener('drop', e => { if (e.dataTransfer && e.dataTransfer.files) fabHandleFiles(Array.from(e.dataTransfer.files)); });
+    const engBtn = $('fab-engine-start'), engSt = $('fab-engine-status');
+    if (window.StarRealmFabricEngine) {
+      window.StarRealmFabricEngine.checkRuntime().then(rt => {
+        if (rt && Array.isArray(rt.classpath) && env.webgl2) {
+          engBtn.disabled = false;
+          engSt.textContent = '兼容引擎运行时已就绪：' + (rt.label || 'Fabric Loader 1.21.11');
+          engBtn.onclick = async () => {
+            try {
+              hideSetup();
+              await window.StarRealmFabricEngine.launch({
+                classpath: rt.classpath,
+                modUrls: rt.modUrls || [],
+                display: frame,
+                wssUrl: loadServers()[0] ? loadServers()[0].addr : '',
+                username: (LS.get('starrealm.username', 'StarRealm')),
+                onStatus: (s) => { statusEl.textContent = s; }
+              });
+            } catch (err) {
+              setup.classList.remove('hide');
+              showErr('Fabric 兼容引擎启动失败', err.message + '；已保留默认双引擎可用。');
+            }
+          };
+        } else {
+          engSt.textContent = '未部署兼容引擎运行时（详见 fabric/部署说明-兼容引擎.md），默认双引擎不受影响。';
+        }
+      });
+    }
+    fabLoad();
+  })();
+
+  // ---------- Mod API v1 ----------
+  const loadedMods = [];
+  const modHooks = {};
+  function emitHook(name, payload) {
+    for (const fn of (modHooks[name] || [])) {
+      try { fn(payload); } catch (e) { console.warn('[星穹模组] 钩子 ' + name + ' 执行异常：', e); }
+    }
+  }
+  async function loadMods() {
+    let manifest;
+    try {
+      const r = await fetch('mods/manifest.json', { cache: 'no-cache' });
+      if (!r.ok) return;
+      manifest = await r.json();
+    } catch (e) { return; }
+    const ids = Array.isArray(manifest.mods) ? manifest.mods : [];
+    $('modlist').innerHTML = '';
+    for (const id of ids) {
+      let meta;
+      try {
+        const r = await fetch('mods/' + encodeURIComponent(id) + '/mod.json', { cache: 'no-cache' });
+        if (!r.ok) continue;
+        meta = await r.json();
+      } catch (e) { continue; }
+      if (![1, 2].includes(meta.apiVersion)) continue;
+      const row = document.createElement('div'); row.className = 'mod-item';
+      const info = document.createElement('div');
+      info.textContent = meta.name + ' v' + meta.version;
+      const small = document.createElement('small');
+      small.textContent = meta.description + ' · 权限：' + (meta.permissions || []).join('、');
+      info.appendChild(small);
+      const cb = document.createElement('input'); cb.type = 'checkbox';
+      cb.checked = settings.mods[id] !== false;
+      cb.onchange = () => { settings.mods[id] = cb.checked; LS.set('starrealm.dual.settings', settings); };
+      row.appendChild(info); row.appendChild(cb); $('modlist').appendChild(row);
+      if (!cb.checked) continue;
+
+      let code;
+      try {
+        const r = await fetch('mods/' + encodeURIComponent(id) + '/' + (meta.entry || 'index.js'), { cache: 'no-cache' });
+        if (!r.ok) continue;
+        code = await r.text();
+      } catch (e) { continue; }
+      const perms = new Set(Array.isArray(meta.permissions) ? meta.permissions : []);
+      const need = (p) => { if (!perms.has(p)) throw new Error('模组「' + meta.name + '」缺少权限：' + p); };
+      const api = {
+        version: '1.0.0',
+        meta: { id: meta.id, name: meta.name, version: meta.version },
+        hooks: { on(event, fn) { (modHooks[event] = modHooks[event] || []).push(fn); } },
+        ui: {
+          addBanner(o) { need('ui.banner'); addBanner(o); },
+          addPanel(o) { need('ui.panel'); addPanel(o); }
+        },
+        servers: {
+          add(s) { need('servers.add'); const arr = loadServers(); if (!arr.some(x => x.addr === s.addr)) { arr.push({ name: s.name || meta.name, addr: s.addr, hideAddr: false }); saveServers(arr); } },
+          remove(addr) { need('servers.add'); saveServers(loadServers().filter(x => x.addr !== addr)); },
+          list() { return loadServers().slice(); }
+        },
+        opts: {
+          patch(p) {
+            need('opts.patch');
+            for (const k of Object.keys(p || {})) {
+              if (!OPT_WHITELIST.has(k)) throw new Error('启动参数不在白名单内：' + k);
+            }
+            Object.assign(modOptsPatch, p);
+          }
+        },
+        config: {
+          get(k, d) { need('config'); return LS.get('starrealm.mod.' + id + '.' + k, d); },
+          set(k, v) { need('config'); LS.set('starrealm.mod.' + id + '.' + k, v); }
+        },
+        touch: {
+          addButton(b) { need('touch'); return window.StarRealmTouch && window.StarRealmTouch.addButton(b); },
+          setVisible(v) { need('touch'); return window.StarRealmTouch && window.StarRealmTouch.setVisible(!!v); },
+          setOpacity(v) { need('touch'); return window.StarRealmTouch && window.StarRealmTouch.setOpacity(v); }
+        },
+        i18n: {
+          current: 'zh_cn',
+          t(key, params) {
+            let s = String(key);
+            if (params) for (const k of Object.keys(params)) s = s.replace(new RegExp('%\\(' + k + '\\)s|%s', 'g'), params[k]);
+            return s;
+          }
+        },
+        log(level, msg) { console.log('[星穹模组:' + meta.name + ']', level || 'info', msg); }
+      };
+      try {
+        new Function('StarRealmModAPI', code)(api);
+        loadedMods.push(meta);
+      } catch (e) {
+        console.warn('[星穹模组] 加载失败：' + meta.name, e);
+        addBanner({ level: 'warn', text: '模组「' + meta.name + '」加载失败：' + e.message });
+      }
+    }
+  }
+
+  // ---------- 下载与校验 ----------
+  async function hex(buf) {
+    const d = await crypto.subtle.digest('SHA-256', buf);
+    return Array.from(new Uint8Array(d)).map(b => b.toString(16).padStart(2, '0')).join('');
+  }
+  async function fetchChecked(url, expect, label, onProgress) {
+    const res = await fetch(url + '?v=' + expect.slice(0, 8), { cache: 'no-cache' });
+    if (!res.ok) throw new Error(label + ' 下载失败（HTTP ' + res.status + '）');
+    const total = Number(res.headers.get('Content-Length') || 0);
+    let buf;
+    if (res.body && res.body.getReader) {
+      const reader = res.body.getReader(), chunks = [];
+      let got = 0;
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        chunks.push(value); got += value.byteLength;
+        if (onProgress) onProgress(total ? got / total : 0);
+      }
+      const out = new Uint8Array(got); let p = 0;
+      for (const c of chunks) { out.set(c, p); p += c.byteLength; }
+      buf = out.buffer;
+    } else {
+      buf = await res.arrayBuffer();
+      if (onProgress) onProgress(1);
+    }
+    const sha = await hex(buf);
+    hashEl.textContent = label + ' SHA256：' + sha;
+    if (sha !== expect) throw new Error(label + ' 完整性校验失败（哈希不符，已阻止启动）');
+    return buf;
+  }
+  function u32(dv, o) { return o + 4 <= dv.byteLength ? dv.getUint32(o, true) : 0; }
+
+  function hideSetup() {
+    setup.classList.add('hide');
+    setTimeout(() => setup.remove(), 400);
+  }
+  let touchMounted = false;
+  function watchFrame() {
+    const timer = setInterval(() => {
+      if (frame.children.length > 0) {
+        clearInterval(timer);
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          if (!touchMounted && window.StarRealmTouch) {
+            touchMounted = true;
+            window.StarRealmTouch.mount({
+              enabled: touchEnabled(),
+              opacity: Number(settings.touchOpacity) || 0.75,
+              scale: Number(settings.touchScale) || 1,
+              mobile: env.mobile,
+              container: frame
+            });
+            emitHook('onTouchLayout', { enabled: touchEnabled(), source: window.StarRealmTouch.source() });
+          }
+          hideSetup();
+        }));
+      }
+    }, 200);
+    setTimeout(() => clearInterval(timer), 120000);
+  }
+
+  // ---------- 引擎启动 ----------
+  function launchEPW(buf) {
+    const dv = new DataView(buf), dec = new TextDecoder();
+    if (u32(dv, 0) !== 0x24474145 || u32(dv, 4) !== 0x4d534157) throw new Error('EPW 文件头校验失败');
+    const so = u32(dv, 100), sl = u32(dv, 104), sto = u32(dv, 108), stl = u32(dv, 112);
+    const lo = u32(dv, 164), ll = u32(dv, 168), wo = u32(dv, 180), wl = u32(dv, 184);
+    if (so + sl > buf.byteLength || lo + ll > buf.byteLength || wo + wl > buf.byteLength || !ll || !wl) throw new Error('EPW 段偏移越界');
+    const splashURL = URL.createObjectURL(new Blob([new Uint8Array(buf, so, sl)], { type: dec.decode(new Uint8Array(buf, sto, stl)) }));
+    const scriptURL = URL.createObjectURL(new Blob([new Uint8Array(buf, lo, ll)], { type: 'text/javascript;charset=utf-8' }));
+    const wasmURL = URL.createObjectURL(new Blob([new Uint8Array(buf, wo, wl)], { type: 'application/wasm' }));
+    const dlen = u32(dv, 8);
+    const epw = (dlen > 0 && dlen <= buf.byteLength) ? buf.slice(0, dlen) : buf;
+    const opts = Object.assign(buildOpts('wasm'), modOptsPatch);
+    window.__eaglercraftXLoaderContextPre = {
+      rootElement: frame, eaglercraftXOpts: opts,
+      theEPWFileBuffer: epw, loaderWASMURL: wasmURL, splashURL
+    };
+    statusEl.textContent = '正在启动高性能引擎（WASM-GC）…';
+    const s = document.createElement('script');
+    s.src = scriptURL;
+    s.onerror = () => showErr('高性能引擎启动失败', '运行时脚本执行异常，可点击下方按钮切换到兼容引擎。');
+    document.head.appendChild(s);
+    watchFrame();
+  }
+
+  async function launchJS() {
+    statusEl.textContent = '正在校验中文语言包…';
+    await fetchChecked('js-runtime/lang/en_us.json', SHA.lang, '中文扩展词条包');
+    bar.style.width = '10%';
+    await fetchChecked('js-runtime/assets.epk', SHA.epk, '游戏资源包', p => bar.style.width = (10 + p * 25).toFixed(1) + '%');
+    statusEl.textContent = '正在下载 JavaScript 引擎（约 36 MB）…';
+    const buf = await fetchChecked('js-runtime/classes.js', SHA.classes, 'JavaScript 引擎', p => bar.style.width = (35 + p * 55).toFixed(1) + '%');
+    const scriptURL = URL.createObjectURL(new Blob([buf], { type: 'text/javascript;charset=utf-8' }));
+    statusEl.textContent = '正在启动兼容引擎（JavaScript）…';
+    await new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = scriptURL;
+      s.onload = resolve;
+      s.onerror = () => reject(new Error('JavaScript 引擎脚本执行失败'));
+      document.head.appendChild(s);
+    });
+    window.eaglercraftXOpts = Object.assign(buildOpts('js'), modOptsPatch);
+    if (typeof main === 'function') main();
+    else throw new Error('未找到运行时入口 main()');
+    bar.style.width = '100%';
+    watchFrame();
+  }
+
+  async function startEngine(engine, allowFallback) {
+    const q = new URLSearchParams(location.search);
+    if (q.get('engine') === 'wasm' || q.get('engine') === 'js') allowFallback = false;
+    if (engine === 'wasm') {
+      statusEl.textContent = '正在下载高性能引擎（约 43.8 MB）…';
+      const buf = await fetchChecked('game.epw', SHA.epw, '高性能引擎包', p => bar.style.width = (p * 90).toFixed(1) + '%');
+      bar.style.width = '100%';
+      emitHook('onEngineSelected', { engine: 'wasm', tier: perfLevel() });
+      launchEPW(buf);
+      return;
+    }
+    emitHook('onEngineSelected', { engine: 'js', tier: perfLevel() });
+    await launchJS();
+  }
+
+  async function boot() {
+    errbox.classList.remove('show');
+    bar.style.width = '0%';
+    $('banners').innerHTML = '';
+    const pref = resolveEngine();
+    const engine = chooseEngine(pref);
+    emitHook('beforeLaunch', { engine, tier: perfLevel(), env });
+    try {
+      await startEngine(engine, true);
+    } catch (e) {
+      console.error(e);
+      if (engine === 'wasm') {
+        addBanner({ level: 'warn', text: '高性能引擎启动失败（' + e.message + '），已自动切换到兼容引擎。' });
+        try { await startEngine('js', false); return; } catch (e2) { showErr('双引擎均启动失败', e2.message); return; }
+      }
+      showErr('启动失败', e.message + '。请检查网络或点击下方按钮切换引擎。');
+    }
+  }
+
+  // ---------- 界面绑定 ----------
+  $('engine').value = settings.engine;
+  $('perf').value = settings.perf;
+  const qCompact = new URLSearchParams(location.search).get('compact');
+  const initialCompact = qCompact === '1' ? true : (qCompact === '0' ? false : !!settings.compact);
+  $('compact').checked = initialCompact;
+  if (initialCompact) setup.classList.add('compact');
+  $('engine').onchange = () => { settings.engine = $('engine').value; LS.set('starrealm.dual.settings', settings); };
+  $('perf').onchange = () => { settings.perf = $('perf').value; LS.set('starrealm.dual.settings', settings); };
+  $('compact').onchange = () => { settings.compact = $('compact').checked; setup.classList.toggle('compact', settings.compact); LS.set('starrealm.dual.settings', settings); };
+  $('start').onclick = boot;
+  $('retry').onclick = boot;
+  $('force-js').onclick = () => { settings.engine = 'js'; $('engine').value = 'js'; LS.set('starrealm.dual.settings', settings); boot(); };
+
+  $('fullscreen').onclick = () => {
+    if (document.fullscreenElement) { if (document.exitFullscreen) document.exitFullscreen(); }
+    else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
+  };
+  function applyTouchUI() {
+    const show = env.touch || env.mobile || settings.control === 'on';
+    ['touch-row', 'touch-opacity-row', 'touch-scale-row'].forEach(id => $(id).classList.toggle('show', show));
+    $('orient-hint').classList.toggle('show', show && env.mobile);
+    $('keycard-title').textContent = show ? '操作说明（触控 / 键鼠）' : '操作说明（电脑端）';
+    $('touch-opacity-val').textContent = Math.round((Number(settings.touchOpacity) || 0.75) * 100) + '%';
+    $('touch-mode-state').textContent = touchEnabled() ? '触控已启用' : '触控已关闭';
+    if (window.StarRealmTouch) {
+      window.StarRealmTouch.configure({
+        enabled: touchEnabled(),
+        opacity: Number(settings.touchOpacity) || 0.75,
+        scale: Number(settings.touchScale) || 1
+      });
+    }
+  }
+  $('control').value = settings.control;
+  $('touch-opacity').value = settings.touchOpacity;
+  $('touch-scale').value = String(settings.touchScale || 1);
+  $('control').onchange = () => { settings.control = $('control').value; LS.set('starrealm.dual.settings', settings); applyTouchUI(); };
+  $('touch-opacity').oninput = () => { settings.touchOpacity = Number($('touch-opacity').value); LS.set('starrealm.dual.settings', settings); applyTouchUI(); };
+  $('touch-scale').onchange = () => { settings.touchScale = Number($('touch-scale').value); LS.set('starrealm.dual.settings', settings); applyTouchUI(); };
+  applyTouchUI();
+
+  renderServers();
+  await loadMods();
+  emitHook('onReady', { engine: chooseEngine(resolveEngine()) });
+})();
+</script>
+</body>
+</html>

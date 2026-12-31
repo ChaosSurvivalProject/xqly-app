@@ -4,7 +4,7 @@
 
 **原生 Android**（Java + 系统 WebView），共用一套纯 Dart 业务核心。在线直连与离线镜像两种模式均可完整使用；内置「全站内容档案」与本地全文检索，离线时还有小游戏「方块合成」；支持平板 / 横屏 / 折叠屏自适应与可信自动更新。
 
-当前版本 **v2.6.0**（Android `versionCode=13`，最低系统 **Android 9 / API 28**；Android 14+ 自动开启满血液态玻璃，底栏新增跟手液态折射镜片）。
+当前版本 **v2.7.0**（Android `versionCode=14`，最低系统 **Android 9 / API 28**；内置离线可玩的网页版 Minecraft，底栏「MC」横屏触控启动，Android 14+ 自动开启满血液态玻璃与跟手折射镜片）。
 
 > 📦 直接到 [Releases](https://github.com/ChaosSurvivalProject/xqly-app/releases) 下载已正式签名的 Android APK，安装即用。
 
@@ -14,6 +14,14 @@
 ![界面预览](docs/界面预览.png)
 
 ---
+
+## v2.7.0 更新重点（离线内置网页版 Minecraft）
+
+将用户提供的 `starrealm-web-client-1.21.11-fabric-site` 网页客户端完整内置到 `assets/mc/`（约 111 MiB），通过虚拟安全来源 `https://mc.local/mc/...` 与 WebView 资源拦截**直接从 APK 本地供流**：无外网、无本机端口、无二次下载，底栏「MC」一键横屏进入。详见 [v2.7.0 发布说明](docs/RELEASE_NOTES_2.7.0.md)。
+
+- **安全与完整性**：`McLocalSite` 默认拒绝外链、穿越与编码绕过；启动页内置四大运行时 SHA-256 校验；大文件 store + 4KB 页对齐 + `Content-Length` 优化加载进度。
+- **手机适配**：修复纯触屏卡在音频门槛的问题（触屏手势同步派发 `Enter` + 宿主可信按键兜底）；加载虚拟摇杆/动作键/快捷栏；支持引擎（auto/WASM/JS）与画质切换、双击返回防误触。
+- **构建门禁**：新增 `tools/check_mc_bundle.py` 专项校验与 APK 内 MC 入口字节比对；`MANIFEST.json` 排除 32MB+ 运行时包，覆盖 241 个可更新文件；JVM core 新增 `McLocalSite` 5 个用例（合计 164 用例）。
 
 ## v2.6.0 更新重点（液态折射镜片底栏）
 
@@ -254,10 +262,10 @@ python3 tools/gen_manifest.py      # 重建内容清单（内容未变化时保�
 ```bash
 export GH_TOKEN=<你的 Personal Access Token>
 bash scripts/publish.sh            # 推送源码（5 次重试 + 远端 HEAD 校验）
-python3 tools/gen_release_assets.py release/ 2.6.0   # 从真实产物生成摘要与 SBOM（仅 Android APK）
-gh release create v2.6.0 release/* --repo ChaosSurvivalProject/xqly-app \
-  --title "星穹旅驿 2.6.0 · Android" \
-  --notes-file docs/RELEASE_NOTES_2.6.0.md --draft \
+python3 tools/gen_release_assets.py release/ 2.7.0   # 从真实产物生成摘要与 SBOM（仅 Android APK）
+gh release create v2.7.0 release/* --repo ChaosSurvivalProject/xqly-app \
+  --title "星穹旅驿 2.7.0 · Android" \
+  --notes-file docs/RELEASE_NOTES_2.7.0.md --draft \
   --target "$(git rev-parse HEAD)"
 ```
 

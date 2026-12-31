@@ -31,7 +31,7 @@ public class GlassDock extends LinearLayout {
     private static final String[][] ITEMS = {
             {"/", "首页"}, {"/faction-beta", "阵营"}, {"/forum", "社区"},
             {"/team", "团队"}, {"__ARCHIVE__", "档案"}, {"__DEV_PORTAL__", "开发"},
-            {"__WORKBENCH__", "工作台"}
+            {"__WORKBENCH__", "工作台"}, {"__MC__", "MC"}
     };
     private static final int DAWN = 0xFFFFCE86;
     private static final int DUSK = 0xFFA87CFF;
@@ -149,6 +149,12 @@ public class GlassDock extends LinearLayout {
     }
 
     public int getActive() { return active; }
+
+    /** 按路由标识查找底栏项索引，未找到返回 -1。 */
+    public static int indexOf(String path) {
+        for (int i = 0; i < ITEMS.length; i++) if (ITEMS[i][0].equals(path)) return i;
+        return -1;
+    }
 
     /** 主题切换时同步镜片的日间/夜间调光。 */
     public void setDayMode(boolean day) {
